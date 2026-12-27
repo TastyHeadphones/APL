@@ -12,6 +12,9 @@ Use this guide to write AL, choose an operation and understand what happens at a
 | [Borrow or replace an element](array-borrows.md) | Update one slot, traverse a wider region or exchange a resource without leaving a hole. |
 | [Pass a row and update a grid](array-values.md) | Choose a value or borrow, preserve the shape and check a layout assumption. |
 | [Keep an input alive through its last use](borrow-lifetimes.md) | Use a temporary safely and refill an input while the GPU runs. |
+| [Borrow a window and check a tile shape](slice-conversions.md) | Choose a suffix, take an exclusive subview or borrow an exact-size tile. |
+| [Grow an array and keep its loans valid](container-iteration.md) | Reserve space, choose a removal strategy and use the final iterator result safely. |
+| [Read a crop from a Morton surface](layout-mapping.md) | Distinguish parent addresses from local visits and skip padding. |
 
 ## Reading and publishing
 

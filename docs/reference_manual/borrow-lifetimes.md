@@ -57,6 +57,7 @@ At a conflicting use or cleanup, find every outstanding overlapping lease on the
 | Join in the next statement or allow timeout with work outstanding | Reject an uncovered temporary cleanup |
 | Two tasks read A, one releases A | Permit compatible reads. Reject overwrite or reclamation until both release A. |
 | Host refills disjoint B during a read of A | Require independent access and safe mapping and maintenance operations |
+| Use an element loan after its iterator reaches the end | Keep its source live through that use and reject intervening [structural mutation](container-iteration.md) |
 | Drop the only completion handle | Require another retention or join proof before conflicting use or cleanup |
 | Device releases A after writing it | Check initialization and visibility before a host read |
 

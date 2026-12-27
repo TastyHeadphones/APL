@@ -195,6 +195,22 @@ help: bind the input before dispatch and cover every exit with a verified releas
 
 An automatic fix must account for address-space eligibility and failure paths. A longer-lived binding alone cannot make unmapped memory accessible.
 
+## Explain a failed view or mutation
+
+For a fixed-shape borrow report the requested type, the visible count and the first unmet condition. Preserve the distinction between an expected `try_` mismatch and a missing permission. For a structural conflict, connect the creation site, proposed mutation and last dependent use. A pair of illustrative diagnostics follows.
+
+```text
+error  cannot borrow Array<i32, 0> from this slice
+       count matches, but the object needs 4 bytes and the view authorizes 0
+help   keep the original row loan or construct an independent value with to_array<0>()
+
+error  push conflicts with a live element loan
+       the last item from iter_mut() is written after this call
+help   complete the store before changing the collection
+```
+
+Compute the required byte size from the target. Suggest value construction only when copying is legal. Report a loan retained by an asynchronous operation with its release condition. See [slice checks](../reference_manual/slice-conversions.md) and [iterator obligations](../reference_manual/container-iteration.md).
+
 ## ASC Runtime Diagnostics
 
 **Design direction.** AL safety obligations apply in every build. [Verification budgets](memory-verification.md#verification-budgets) affect how much ASC tries to prove. Runtime diagnostics control optional instrumentation and the detail of failure reports. Disabling instrumentation cannot remove a required check, change arithmetic or authorize an access.

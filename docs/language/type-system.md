@@ -100,6 +100,8 @@ A [resource owner](ownership.md) manages storage. A [bounded pointer](pointers.m
 
 [`T?`](optional.md) expands to `Optional<T>`. A missing value, a null raw pointer and an uninitialized slot are distinct. Wrapping a resource preserves its copying and lifetime constraints.
 
+[`DynamicArray<T, A>`](../stdlib/dynamic-arrays.md) is a move-only library owner. Its allocator type A participates in its identity. The instance is part of the resource state. The live count and reservation are runtime properties. [`Slice<T>` and `MutSlice<T>`](slices.md) carry a borrowed extent without an allocator parameter. A shared descriptor can be copied even when T cannot. An exclusive descriptor cannot be duplicated.
+
 ## Objects with constrained access
 
 [`Atomic<T>`](atomic-operations.md) and [`Volatile<T>`](volatile-and-mmio.md) establish distinct requirements. Use [pointer access modes](access-modes.md) for a temporary view or the combined `ptr<T, atomic_volatile>`. Nested wrappers are rejected. A read-modify-write needs both read and write permission.
@@ -170,7 +172,7 @@ An unconstrained floating literal has type `f32`. A direct annotation can select
 
 The [matrix product in the README](../../README.md#al-source-language) uses [shared parameter modes](functions.md#passing-a-view) `ref tensor<f16,M,K>` and `ref tensor<f16,K,N>`. The two appearances of `K` impose an equality constraint. A type checker can diagnose a mismatch before choosing CPU vector instructions or a GPU tile size. The algorithm explicitly widens operands to `f32` and supplies its own arithmetic contract.
 
-The integer rule for wrapping addition does not define floating-point addition. Tensor layouts, access qualifiers, and the distinction between shape parameters and runtime sizes require their own decisions.
+The integer rule for wrapping addition does not define floating-point addition. A [layout capability](storage-layouts.md#layout-capabilities) governs addressing independently of iteration and dispatch. Tensor qualifier syntax and the encoding of static and dynamic dimensions remain open.
 
 ## Open questions
 

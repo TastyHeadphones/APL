@@ -32,6 +32,8 @@ Infer dependencies where possible. Validate declared guarantees against every ac
 
 The lease spelling illustrates the proposed interface. Associate the exact operation, resource, interval, access mode and release condition with each lease. A result handle can carry a lease without returning a dereferenceable view. A function can return a view and independently launch work. Record both dependencies. Reject a `@noescape` promise contradicted by either path. For a result that can select either of two inputs, require validity within both lifetimes unless stronger path evidence is available.
 
+An [iterator item](../stdlib/iterators.md#end-positions) handed to a device can retain a loan after the cursor reaches the end. A growable owner must delay structural mutations through the last dependent access. Retain the allocator's reclamation capability until the allocation can actually be released.
+
 ## Waiting inside a full expression
 
 Assume the target permits the device to read the temporary's actual storage, the API preserves the mapping, and `wait()` proves **all** relevant accesses have stopped on every path leaving the expression. The examples below sketch APIs, including the error cases.

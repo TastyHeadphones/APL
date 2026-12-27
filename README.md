@@ -4,7 +4,7 @@
 
 Astra is a programming language and compiler design for people and AI agents working across CPUs, GPUs, NPUs, and DSPs. A developer can write a matrix product, a GPU specialist can add a tile schedule, and an editor can show a caller the function's contract without loading either implementation.
 
-> **Project status — design draft.** This document records the architecture and illustrates how the pieces fit together. The grammar, API signatures, command lines, and encodings are proposals. The [reference experiment](#reference-experiment), [matrix experiments](experiments/README.md#run-all-three), [domain search](experiments/README.md#domain-dispatch-and-search), [statement boundaries](experiments/README.md#statement-boundaries), [aggregate semantics](experiments/README.md#array-initialization-and-struct-identity), [array access](experiments/README.md#array-access) and [array lifetimes](experiments/README.md#array-values-and-lifetimes) use Python 3.8 or later. The [range experiment](experiments/README.md#unsigned-range-iteration) uses C++17. The Astra examples are design sketches for a future toolchain.
+> **Project status — design draft.** This document records the architecture and illustrates how the pieces fit together. The grammar, API signatures, command lines, and encodings are proposals. The [reference experiment](#reference-experiment), [matrix experiments](experiments/README.md#run-all-three), [domain search](experiments/README.md#domain-dispatch-and-search), [statement boundaries](experiments/README.md#statement-boundaries), [aggregate semantics](experiments/README.md#array-initialization-and-struct-identity), [array access](experiments/README.md#array-access), [array lifetimes](experiments/README.md#array-values-and-lifetimes), [container semantics](experiments/README.md#container-semantics) and [layout mapping](experiments/README.md#layout-mapping) use Python 3.8 or later. The [range experiment](experiments/README.md#unsigned-range-iteration) uses C++17. The Astra examples are design sketches for a future toolchain.
 
 [Design philosophy](#design-philosophy) · [Open research](#open-research-and-ai-collaboration) · [Overview](#overview) · [AL](#al-source-language) · [Standard library](docs/stdlib/README.md) · [ASIL](#asil-semantic-interface) · [AIR](#air-intermediate-representation) · [ASC](#asc-compiler) · [Reference](#reference-experiment) · [Experiments](experiments/README.md) · [Repository layout](#repository-layout) · [Contributing](#contributing)
 
@@ -34,7 +34,7 @@ The [standard library search example](docs/stdlib/README.md#which-pixel-is-first
 
 A function can return an [anonymous struct](docs/language/structs.md#function-interfaces) such as `struct { sin: f32; cos: f32 }`. Callers get named fields and an exact type without adding an auxiliary declaration to the module's public namespace.
 
-> **An array is a value whose type preserves its shape and whose ownership follows its elements.**
+> **A fixed array is a value whose type preserves its shape and whose ownership follows its elements.**
 
 [Array values](docs/language/arrays.md#whole-array-values) retain their shape when passed in registers or through a hidden address. A zero extent changes the number of elements without changing how copyability is determined.
 
@@ -45,6 +45,28 @@ A [temporary array](docs/language/temporary-objects.md#calling-with-an-array-lit
 > **The lifetime of a borrow shall cover every possible use of the referenced storage, regardless of which processor, thread, or asynchronous execution agent performs the access.**
 
 A [DMA copy](docs/language/escape.md#staged-completion) can release its source while a GPU still computes on the private copy. That distinction lets the CPU safely prepare the next input early.
+
+### Ownership, access and iteration
+
+> **Ownership determines who manages storage. Borrowing determines who may access it. Iteration determines how that access progresses.**
+
+An [iterator](docs/stdlib/iterators.md) can hand out its last element and reach the end while a caller still uses that element. The loan protects the storage through the last dependent access.
+
+> **Allocation policy belongs to resource management. Algorithms should depend only on the access guarantees they actually require.**
+
+A sum over [a shared slice](docs/stdlib/allocators.md#views-at-algorithm-boundaries) works with different backing allocators. The owner retains what it needs to reclaim the allocation.
+
+> **Safe abstractions should expose optimization opportunities through their semantic guarantees.**
+
+A [checked tile borrow](docs/programming_guide/slice-conversions.md#recover-a-static-shape) can give ASC a static shape. A disjoint mutable traversal can establish independent writes. Each optimization still needs the applicable layout, lifetime and arithmetic proofs.
+
+> **Make the semantics explicit, the abstractions composable, and the implementation optimizable.**
+
+A [Morton crop](docs/programming_guide/layout-mapping.md) keeps the parent's address mapping. A kernel can choose a different dispatch order while preserving the program's logical result.
+
+> **When a corner case arises, first check whether the existing general rules already cover it.**
+
+An empty slice grants zero element bytes. The [whole-object storage check](docs/language/slices.md#zero-extent-follows-the-storage-rule) already explains why that view cannot lend an addressable empty array.
 
 ### Three guiding principles
 
@@ -143,6 +165,11 @@ These drafts separate current design choices from proposals and open questions. 
 | [Storage layout](docs/language/alignment.md) and [static assertions](docs/language/compile-time-evaluation.md#static-assertions) | How much space does an empty row occupy? What can a schedule assume about alignment? |
 | [Temporary objects](docs/language/temporary-objects.md) | Which expression or traversal owns the backing array? |
 | [Escape contracts](docs/language/escape.md) | Which uses can outlive a call? When can the CPU reuse an input? |
+| [Contiguous slices](docs/language/slices.md) | How can a pointer lend its suffix or a runtime length become a verified fixed shape? |
+| [Dynamic arrays](docs/stdlib/dynamic-arrays.md) and [allocators](docs/stdlib/allocators.md) | Which slots are live? When may storage move and who reclaims it? |
+| [Iterator loans](docs/stdlib/iterators.md) | Which mutable outputs may coexist and what survives the end of traversal? |
+| [Storage layouts](docs/language/storage-layouts.md) | How do opaque textures, software address calculations and subviews preserve coordinates? |
+| [Container design questions](docs/stdlib/container-roadmap.md) | Which failure, fixed-capacity and append protocols still need decisions? |
 | [Array indices and element access](docs/language/arrays.md#index-values) | Which value is checked after conversion? What does a one-element loan permit? |
 | [Structs and type identity](docs/language/structs.md) | When does field order determine identity? Which struct decisions remain open? |
 | [Pointers](docs/language/pointers.md) | How do signed offsets, one-past cursors, casts and raw addresses affect a pointer's authority? |
@@ -611,7 +638,7 @@ The [tile limit experiment](experiments/README.md#tile-limits) adds a hardware c
 | [docs/](docs/) | Language, [standard library](docs/stdlib/README.md) and compiler design notes. Start with the [topic index](#language-design-notes). |
 | [docs/programming_guide/](docs/programming_guide/README.md) | Task-oriented AL examples and expected results. |
 | [docs/reference_manual/](docs/reference_manual/README.md) | ASC implementation decisions, proofs and regression cases. |
-| [experiments/](experiments/README.md) | Runnable prototypes for tile limits, ASIL query invalidation, AIR encoding, unsigned range iteration, multidimensional dispatch, statement boundaries, aggregate semantics, array access and borrow lifetimes. |
+| [experiments/](experiments/README.md) | Runnable prototypes for tile limits, ASIL query invalidation, AIR encoding, unsigned range iteration, multidimensional dispatch, statement boundaries, aggregate semantics, array access, borrow lifetimes, container semantics and layout mapping. |
 | [src/](src/README.md) | Future compiler and toolchain implementations. |
 | [tests/](tests/README.md) | Future conformance and regression tests for implemented behavior. |
 | [examples/](examples/README.md) | Example AL programs and their expected results. |

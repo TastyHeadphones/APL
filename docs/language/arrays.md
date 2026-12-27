@@ -2,9 +2,9 @@
 
 [Type system](type-system.md) · [Ownership](ownership.md) · [Ranges](ranges.md) · [Structs](structs.md) · [Initialization cases](../../experiments/README.md#array-initialization-and-struct-identity) · [Access cases](../../experiments/README.md#array-access)
 
-**Design direction.** `Array<T, N>` owns exactly N elements of type T. The element type and the compile-time `usize` extent both participate in type identity. Check the extent for representability on the compilation target. In `Array<i32, 256>` the extent position supplies the `usize` context. `count()` returns N as `usize`. Use `Buffer<T>` for a dynamically sized allocation. An array retains its type at a call boundary. Borrow its elements explicitly when a [pointer](pointers.md) or slice is required.
+**Design direction.** `Array<T, N>` owns exactly N elements of type T. The element type and the compile-time `usize` extent both participate in type identity. Check the extent for representability on the compilation target. In `Array<i32, 256>` the extent position supplies the `usize` context. `count()` returns N as `usize`. Use `Buffer<T>` for an owned allocation or [`DynamicArray<T>`](../stdlib/dynamic-arrays.md) for a growable sequence. An array retains its type at a call boundary. Borrow its elements explicitly when a [pointer](pointers.md) or slice is required.
 
-> An array is a value whose type preserves its shape and whose ownership follows its elements.
+> A fixed array is a value whose type preserves its shape and whose ownership follows its elements.
 
 See [whole values](#whole-array-values), [equality](#equality), [parameter passing](#passing-arrays), [multiple dimensions](#shape-and-indexing), [slices](#borrowing-a-slice) and [storage layout](alignment.md#fixed-array-layout).
 
@@ -268,7 +268,7 @@ The caller owns the previous buffer and slot 2 owns the incoming one. A failed b
 
 `var` permits updates to a fixed array. Its length remains part of the type. A variable-length container can instead distinguish logical length from reserved capacity. A new empty container and one with 1,024 reserved slots can both have zero live elements. By comparison, `Array<Optional<T>, 16>` with all slots set to `none` still contains sixteen live optionals.
 
-**Future design.** `DynamicArray<T>`, `push`, `pop` and `clear` are sketches for a resizable container. The relationship to `Buffer<T>`, capacity retention, growth and invalidation rules remain open. `Array<T, 0>` stays a fixed array.
+[`DynamicArray<T, A>`](../stdlib/dynamic-arrays.md) is move-only for every T. `push` and `pop` change the initialized prefix. `clear` keeps the reservation. Finish dependent loans before structural mutation. `Array<T, 0>` stays a fixed array.
 
 ## Whole-array values
 
@@ -383,8 +383,10 @@ let end = data[256usz..<256usz]    # Empty view
 
 A contiguous range selects a shared view of the outer elements. For `lo..<hi` require `0 <= lo <= hi <= N`. Rebase indices to zero and restrict access to the selected interval. The example grants element bounds `[0, 100)` from the start of `part`. `part.as_ptr().elembnd()` gives `(0sz, 100sz)`. It cannot reach index 99 of the original array. A slice of rows preserves each row's type. A shared `Slice<T>` may be copied within the loan. An explicit exclusive `MutSlice<T>` borrow requires writable storage and excludes competing access. Preserve provenance, lifetime, address space and restrictions. Neither view resizes or owns its source. Making an independent array requires explicit construction and length checking.
 
+For a closed selection require `0 <= lo <= hi < N`. Count `0u8..=255u8` as 256 elements without overflowing the endpoint. `data.as_mut_slice()` and `data.slice_mut(r)` explicitly request writable views. See [slice construction and fixed-shape recovery](slices.md) for pointer suffixes, checked conversions and empty-row storage.
+
 ## Open questions
 
-- Finalize mutable view constructors, empty-view representation, multidimensional [range selection](ranges.md#future-array-and-slice-syntax), strided views and conversion APIs.
-- Specify any separate logical payload-size query, explicit alternative layouts and the dynamic container API.
+- Finalize empty-view ABI representation, multidimensional [range selection](ranges.md#future-array-and-slice-syntax) and [mapped view interfaces](storage-layouts.md#view-families).
+- Specify any separate logical payload-size query and explicit fixed-array layout syntax. Track [container extensions](../stdlib/container-roadmap.md) separately.
 - Consider strided designators and an explicitly parallel generator separately. Neither changes the sequential contract above.

@@ -40,7 +40,7 @@ Use `ptr<T, Access, Space, Exclusivity>` to express independent constraints. The
 
 A `write` pointer cannot perform ordinary loads. `as_mut_ptr()` requires mutable access to the source. A read-only path does not freeze the allocation. An immutable storage guarantee forbids all writes during its stated interval, including writes through other mappings.
 
-`ptr<T>`, `Array<T, N>`, `Slice<T>`, `MutSlice<T>` and `Buffer<T>` require a positive element stride and an eligible object type. Reject `ptr<unit>`, `ptr<never>`, `Array<unit, N>` and `Array<never, N>` even when N is zero. A `unit` binding has no address. [Raw byte addressing](#raw-addresses-and-foreign-storage) remains available.
+`ptr<T>`, `Array<T, N>`, `Slice<T>`, `MutSlice<T>`, `DynamicArray<T, A>` and `Buffer<T>` require a positive element stride and an eligible object type. Reject `ptr<unit>`, `ptr<never>`, `Array<unit, N>` and `Array<never, N>` even when N is zero. A `unit` binding has no address. [Raw byte addressing](#raw-addresses-and-foreign-storage) remains available.
 
 ## Position and bounds
 
@@ -75,6 +75,8 @@ For input values 10 through 17 this returns 17. The source pointer keeps its pos
 `offset(n)` computes O + n × S without changing B or E. Given element bounds (l, u), movement accepts l ≤ n ≤ u. A load at that displacement requires l ≤ n < u. Reject `q.offset(-3sz)` before any load. The sole element movement spelling is `offset`. Negative values move backward. For exclusive access see [reborrowing](ownership.md#reborrowing-and-splitting).
 
 A successful [array element lookup](arrays.md#same-location-different-bounds) borrows one slot. A whole-array borrow moved to the same position retains its wider bounds.
+
+[`p.as_slice()`](slices.md#from-a-bounded-pointer) takes the suffix from the current cursor. In the example `q.as_slice()` sees six elements and `end.as_slice()` sees none. `q.as_slice(2usz).as_ptr()` has bounds `(0sz, 2sz)`. The conversion cannot restore an excluded prefix, expose spare capacity or remove an access constraint. Exclusive reborrowing uses `as_mut_slice`.
 
 A one-past pointer retains provenance and can move back. An empty view has bounds (0, 0), accepts only a zero displacement and never grants element access. Neither case means `none`. Proposed queries `is_begin()`, `is_end()` and `is_empty()` test the cursor against B, the cursor against E, and B against E respectively.
 
@@ -121,6 +123,8 @@ Track the originating storage through offsets, subviews, casts, calls and captur
 | `p.distance_to(q)` | Signed displacement in compatible elements, requiring exact divisibility |
 
 For `q = p.offset(2sz)` above, the distances are 8 bytes and 2 elements. The pointers share storage and overlap but have different positions. A narrowed pointer can compare equal to its source without gaining any of its lost permissions. No implicit pointer/integer comparison or pointer subtraction is provided.
+
+Equal positions can have different [traversal endpoints](../stdlib/iterators.md#end-positions). Preserve the domain when lowering an end test.
 
 Comparisons across mappings need a common identity and coordinates. Require a supported query or a diagnostic when the target cannot supply them. Unknown alias information never proves disjointness. [Address-space conversion](memory-domains.md#address-space-conversion) is independent of element casts.
 

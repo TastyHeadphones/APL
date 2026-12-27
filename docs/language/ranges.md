@@ -153,6 +153,10 @@ For a complete 4 × 4 example, read each row from X = 0 to X = 3. The values are
 
 [Range initialization](arrays.md#range-initialization) assigns one value to each selected interval of indices. `i..=i` selects a single slot, while `i..<i` selects none. Adjacent half-open intervals are disjoint. Two closed intervals sharing an endpoint overlap there.
 
+### Contiguous subviews
+
+For a single forward interval, `data[r]` yields a shared view and `data.slice_mut(r)` requests a mutable loan. [Subview formation](slices.md#selecting-an-interval) checks endpoints against the current sequence even for an empty selection. A local change of traversal origin never changes the [parent storage mapping](storage-layouts.md#subview-composition).
+
 ### Future array and slice syntax
 
 ```text

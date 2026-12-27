@@ -25,6 +25,8 @@ ptr<ptr<f32, read, global>, read, shared>
 
 The last pointer reads a pointer slot in shared memory. The inner pointer reads global memory. The proposed spelling `shared_access` denotes a sharing policy and is distinct from the address space `shared`. Target-defined spaces such as `target.tile_buffer` are extension candidates. The profile must describe their semantics before use.
 
+The [allocator instance](../stdlib/allocators.md#allocator-type-and-instance) can supply resource properties and a reclamation path. A [slice](slices.md) keeps the access obligations even when its type omits the allocator. Logical separation in a [mapped view](storage-layouts.md#properties-for-access-analysis) needs physical footprint and maintenance checks before independent device access.
+
 ## Address space conversion
 
 `cast<U>(l, u)` changes an element view in the same address space. `addrspace_cast<Space>()` changes the address path. Preserve the underlying resource, bounds, permissions and lifetime. Neither operation copies the allocation. A missing mapping cannot be fixed by reinterpreting a pointer's bits.

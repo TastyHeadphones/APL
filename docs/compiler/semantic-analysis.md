@@ -44,6 +44,14 @@ ASC can use constant data, stores, a vector broadcast or a device fill when the 
 
 **Shapes, modes and placement.** Normalize fixed extents into nested [array types](../language/arrays.md#shape-and-indexing) before interning. Include ordered (passing mode, canonical type) entries in [overload keys](../language/overloading.md#asc-lookup-and-asil-queries). Track object alignment outside type identity. Check [static assertions](../language/compile-time-evaluation.md#static-assertions) using source guarantees and the target layout before optimization. A change to alignment can invalidate an assertion or schedule without changing an overload.
 
+## Containers and verified shapes
+
+Resolve [intrinsic library](../stdlib/README.md#three-layers) declarations and contracts before specializing. Canonicalize `DynamicArray<T>` with the selected default allocator type. Track the allocator instance, release capability and live prefix on values. A [borrowed slice](../language/slices.md) can omit the allocator type while retaining storage, address space, access and lifetime constraints.
+
+A successful `try_as_array<N>()` refines the visible count to N and proves one complete target object on that path. A [shape proof](../reference_manual/slice-conversions.md#refine-the-shape) can specialize a tile operation. It grants no stronger access mode, extended lease or additional alignment. Record the dependencies of sums, steps and [parent coordinate transforms](../language/storage-layouts.md#subview-composition) used in address proofs.
+
+Distinguish a [delivered element](../stdlib/iterators.md#disjoint-mutable-elements) borrowing from the source from a lending result tied to an iterator step. Preserve both the last use of the traversal state and all outstanding outputs at every exit.
+
 ## Control-flow analysis
 
 Resolve each transfer within its callable. Record the target construct, destination (exit, test, update or advance) and the scopes crossed. A switch does not push a loop target. Track the activation of each [cleanup](../language/defer.md#cleanup-order) on the path that registered it. Preserve a return value before walking cleanup edges. Use the same rules for compile-time execution, AIR generation and [IDE navigation](diagnostics.md#control-targets-and-evaluation-failures).

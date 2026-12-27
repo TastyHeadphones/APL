@@ -60,6 +60,8 @@ let b: ptr<u32, atomic_volatile> = status.as_atomic()
 
 These declarations assume writable objects, valid mappings and support for the combined access. A read-only borrow can produce at most the corresponding read-only variant. In particular, `buffer.as_ptr()` cannot lead to a writable atomic view through a cast. Start with an owner granting mutation or an appropriate mutable borrow. A fresh borrow of ordinary storage can resume ordinary access after the constrained loans and device leases end. A wrapper's lifetime requirement remains.
 
+Apply these rules across [view conversions](slices.md#permission-checks), subviews, iterator items and fixed-shape recovery. A proof about contiguity or length cannot authorize ordinary loads from atomic or volatile payload storage. Require a representation and operation that retain every applicable constraint, or reject the conversion.
+
 ## Atomic borrows
 
 An atomic borrow establishes the accessible byte region, atomic unit boundaries, permitted operations and compatible observers for a period of time. Check aliases in the same allocation, including aliases through other mappings.

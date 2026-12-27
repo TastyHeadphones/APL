@@ -48,4 +48,6 @@ let old = buffers.replace(1u8, move(incoming))
 
 Slot 1 now owns the 128-element buffer. `old` owns the original 64-element buffer. The array still has two initialized slots. End conflicting borrows before replacement.
 
+To share a whole interval instead of a single slot, [borrow a window](slice-conversions.md). For a [growable array](container-iteration.md), finish using the view before changing the length.
+
 If a slot can genuinely be vacant, choose `Array<Optional<Buffer<u8>>, 2>`. Taking the payload of a mutable optional installs `none` in that slot. Both optionals remain initialized even when neither holds a buffer.

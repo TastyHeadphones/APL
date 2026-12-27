@@ -174,9 +174,11 @@ Evaluate the collection expression once. The traversal form states the element a
 | `foreach copy item in items` | Independent copy | Requires a copyable element |
 | `foreach move item in items` | Ownership transfer | Requires a traversal that can relinquish the element |
 
-A copy of a pointer keeps its access restrictions. Moving an element must not leave a second live owner. On early exit, clean up the current binding and the traversal state, respecting which values have already moved. The container's protocol must account for unvisited elements. Reject structural mutation that invalidates an active traversal. Updating an element through `mut` does not authorize reallocating the collection. Apply the [ownership rules](ownership.md) on all paths.
+A copy of a pointer keeps its access restrictions. Moving an element must not leave a second live owner. On early exit, clean up the current binding and the traversal state, respecting which values have already moved. The container's protocol must account for unvisited elements. Reject ordinary structural mutation of a [dynamic array](../stdlib/dynamic-arrays.md#structural-mutation) throughout a dependent traversal or outstanding element loan, even with spare capacity. Updating an element through `mut` does not authorize reallocating the collection. Apply the [ownership rules](ownership.md) on all paths.
 
 The traversal owns a [cleanup scope](temporary-objects.md#traversal-scope) for the source and backing temporaries. A local `continue` keeps that scope active. For [fixed arrays](arrays.md#consuming-traversal), `foreach move` consumes the whole source before the first visit. A transfer leaving the traversal cleans the current binding if still owned and the unvisited suffix. No exit restores a partially consumed array.
+
+The [iterator protocol](../stdlib/iterators.md#four-traversal-modes) distinguishes a source-backed item from a view borrowed from the current iterator step. The former can survive another advance when the loans are compatible. A conflicting lending result must finish first. Consuming traversal of a dynamic owner also transfers its allocation cleanup. A borrowed slice cannot supply ownership of its elements.
 
 ## Switch and match
 

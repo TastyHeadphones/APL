@@ -8,8 +8,8 @@
 
 | Role | Examples | Responsibility |
 | --- | --- | --- |
-| Owner | `Array<T, N>`, `Buffer<T>`, `Box<T>` | Keep storage live, destroy initialized elements and release owned resources |
-| Borrower | `ptr<T>`, `Slice<T>`, `MutSlice<T>` | Use only the authorized range, permissions and lifetime |
+| Owner | `Array<T, N>`, `Buffer<T>`, `Box<T>`, [`DynamicArray<T, A>`](../stdlib/dynamic-arrays.md) | Keep storage live, destroy initialized elements and release owned resources |
+| Borrower | `ptr<T>`, [`Slice<T>`, `MutSlice<T>`](slices.md) | Use only the authorized range, permissions and lifetime |
 | Raw access | `rawptr<T>` | Meet the external access contract at each unsafe use |
 
 Ordinary copyable values can be duplicated. An exclusive resource owner cannot. `move(x)` transfers responsibility and ends use of the old binding until valid reinitialization. `clone()` requests the type's explicit duplication behavior. A cloned buffer has independent storage when its element type permits cloning.
@@ -89,6 +89,8 @@ right.store(40i32)
 
 For this example the cursor starts at the lower end. A checked split at element k partitions [0, N) into [0, k) and [k, N), with each child based at its own start. Both children lose access to the other interval. The parent cannot resume conflicting access until the loans end. The exact API for a cursor starting in the middle remains open.
 
+The same partition supports [disjoint iterator outputs](../stdlib/iterators.md#disjoint-mutable-elements). Each delivered element can outlive an advance. A mutable window overlapping the next one requires a loan tied to that step.
+
 Independent element regions permit disjoint writes. Sending a view to another worker also requires legal transfer, lifetimes and synchronization. Check [cache maintenance regions](memory-domains.md#maintenance-granularity) separately. Neither copying an address nor annotating two pointers as possibly overlapping permits a data race.
 
 [Atomic borrowing](access-modes.md#atomic-borrows) permits compatible concurrent operations on a shared atomic unit. Changing unit width suspends conflicting access over the affected byte interval. A device lease can keep the child active after the creating scope ends.
@@ -120,6 +122,8 @@ A capacity of 1024 with three live elements presents three distinct facts.
 | `take()` | Move out only when a valid replacement or tracked empty state exists, as with [Optional](optional.md#ownership-of-the-payload) |
 
 A write-only route cannot overwrite a live resource when its cleanup requires reading the previous value. Use initialization or an appropriate replacement operation. A generic read of `ptr<Buffer<i32>>` cannot manufacture a second owner. Each layer of `ptr<ptr<T>>` has its own permissions. Reading a slot never upgrades the inner pointer, duplicates an exclusive loan or grants a mutable borrow from a shared outer loan.
+
+A [dynamic array](../stdlib/dynamic-arrays.md#structural-mutation) owns the reservation and publishes exactly its initialized prefix. No ordinary structural change may invalidate a live traversal, element pointer or dependent view. Empty views can retain an observable storage identity. Moving the allocation must preserve its [reclamation capability](../stdlib/allocators.md#allocator-type-and-instance).
 
 ## Observable padding
 

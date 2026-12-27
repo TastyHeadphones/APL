@@ -103,6 +103,11 @@ A passing mode describes access to the parameter object. An access permission in
 | `p: ref mut ptr<i32, read>` | Exclusive access to the pointer slot. It can install a compatible pointer of sufficient lifetime. The pointee stays read-only. |
 | `p: ptr<i32, read_write>` | A pointer value carrying its existing writable loan. Passing it by value cannot duplicate exclusivity. |
 | `src: ref Array<i32, 4>` | Shared access to the entire fixed array with its extent intact |
+| `s: Slice<i32>` | A shared slice descriptor. Its backing loan and bounds survive the copy. |
+| `s: MutSlice<i32>` | A transferred exclusive view. A named argument needs an explicit move. |
+| `s: ref mut MutSlice<i32>` | An exclusive borrow of a writable view. The caller retains ownership of its descriptor. |
+
+For [slice arguments](slices.md#shared-and-exclusive-views), `ref mut` on the descriptor alone cannot grant new element permissions. Passing a [dynamic array](../stdlib/dynamic-arrays.md) by value transfers the allocation and its reclamation obligation.
 
 In a tensor interface, `a: ref tensor<f16, M, K>` borrows a tensor. A future `tensor<f16, M, K, read>` could encode a persistent view permission. The latter spelling is illustrative. If both appear, enforce both sets of constraints. For example, a `matmul_into` accepting two shared tensors and one exclusive initialized output would be called as `matmul_into(ref a, ref b, ref mut c)`.
 

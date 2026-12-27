@@ -136,5 +136,6 @@ A JIT and an ahead-of-time compiler must agree on the program contract. A device
 - Run the scale example with widths 1, 4, 8 and 32 at sizes 0, 1, width minus one, width, width plus one and 10. Compare every write with the scalar reference and check every load address.
 - Give alternating invocations opposite Boolean conditions. Verify that each invocation performs only its selected effect.
 - Use a partial final group to distinguish a guarded data operation from a divergent barrier. Check that collective rewrites preserve the same dynamic participants.
-- Finalize mapped coordinate access, subgroup width guarantees and overlapping slices alongside [atomic access rules](access-modes.md).
+- Verify that independent writable outputs have disjoint [mapped footprints](storage-layouts.md#properties-for-access-analysis). Reject overlapping exclusive slices. A synchronized or [atomic](access-modes.md) algorithm needs a compatible access contract.
+- Finalize mapped coordinate syntax and subgroup width guarantees.
 - Distinguish [target capability, kernel requirement and dispatch guarantee](synchronization.md#three-levels-for-future-gpu-and-npu-lowering) before specifying detailed GPU or NPU lowering.

@@ -2,7 +2,7 @@
 
 [Project overview](../README.md) · [Repository layout](../README.md#repository-layout) · [Contributing](../README.md#contributing)
 
-Choose the [matrix experiments](#run-all-three), [domain dispatch and search](#domain-dispatch-and-search), [statement boundaries](#statement-boundaries), [aggregate semantics](#array-initialization-and-struct-identity), [array access](#array-access), [array lifetimes](#array-values-and-lifetimes) or [unsigned range iteration](#unsigned-range-iteration). Each runs independently with its language's standard library. The results describe these models. The AL grammar, ASC implementation and AIR wire format remain open to revision.
+Choose the [matrix experiments](#run-all-three), [domain dispatch and search](#domain-dispatch-and-search), [statement boundaries](#statement-boundaries), [aggregate semantics](#array-initialization-and-struct-identity), [array access](#array-access), [array lifetimes](#array-values-and-lifetimes), [container semantics](#container-semantics), [layout mapping](#layout-mapping) or [unsigned range iteration](#unsigned-range-iteration). Each runs independently with its language's standard library. The results describe these models. The AL grammar, ASC implementation and AIR wire format remain open to revision.
 
 ## Matrix product
 
@@ -20,7 +20,7 @@ python3 experiments/air_encoding.py
 
 The first two commands report **4** and **5** passing tests. The third prints two pairs of byte counts and exits successfully after rejecting four invalid records.
 
-For a combined report on the nine matrix tests, six [domain tests](#domain-dispatch-and-search), nine [boundary tests](#statement-boundaries), ten [aggregate tests](#array-initialization-and-struct-identity) and seven [array access tests](#array-access), run the following command.
+Run all **67** Python unit tests, including the [array lifetime](#array-values-and-lifetimes), [container](#container-semantics) and [mapping](#layout-mapping) cases, from the repository root.
 
 ```sh
 python3 -m unittest discover -s experiments -p "*.py" -v
@@ -134,6 +134,28 @@ python3 experiments/array_lifetimes.py -v
 Expect ten passing tests and nonzero status on a mismatch. A 33 × 9 matrix with a 64-byte base and four-byte elements gives the last element 32-byte alignment with only four bytes left. `[0, 9]` must fail even though `[1, 0]` is legal. The traversal cases enumerate early exits and ownership transfers for lengths zero through eight.
 
 A source may be reused after a verified DMA release while the kernel still holds its private copy. Add an overlapping second reader and the same overwrite must fail. A timeout or a release observed only in a later statement cannot cover a temporary's cleanup. The Python traces use resolved types, known aliases, mapped storage and supplied event evidence. They do not parse AL, test a real device or verify the target's cache protocol.
+
+## Container semantics
+
+[container_semantics.py](container_semantics.py) reuses the bounded cursor in [array_access.py](array_access.py) and the target layout model in [array_lifetimes.py](array_lifetimes.py).
+
+```sh
+python3 experiments/container_semantics.py -v
+```
+
+Expect ten passing tests. Check [slice narrowing](../docs/language/slices.md), one-past suffixes, the full closed u8 domain, initialization, access permissions and complete row footprints. At position 64 in a 256-element array, a 32-element loan of four-byte elements occupies bytes [256, 384). A zero-byte view cannot lend a four-byte row.
+
+The [container cases](../docs/reference_manual/container-iteration.md) check growth thresholds without allocating large arrays, removal at every position for lengths 0 through 32, simultaneous disjoint loans, exhaustion and overlapping writable windows. The model uses explicit last-use events and a single allocation. It does not infer lifetimes, run destructors or simulate an allocator.
+
+## Layout mapping
+
+[layout_mapping.py](layout_mapping.py) uses the [domain experiment's](domain_dispatch.py) X-first Morton keys with an independently decoded inverse.
+
+```sh
+python3 experiments/layout_mapping.py -v
+```
+
+Expect six passing tests. For 81 2D shapes and 125 3D shapes, check every valid coordinate and every byte in the padded envelope. Include zero extents, unaligned interior addresses and offsets just beyond the envelope. Additional cases exercise a [cropped row](../docs/programming_guide/layout-mapping.md), nested 3D steps, overlap and the difference between logical first match and lowest address. Negative steps model one possible extension. The model covers one explicit Morton layout and makes no assumption about device texture formats.
 
 ## Unsigned range iteration
 
