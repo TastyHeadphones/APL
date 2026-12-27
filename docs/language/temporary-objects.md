@@ -80,6 +80,8 @@ fn bad_result() -> ptr<i32> {
 
 Follow the [escape path](escape.md#escape-paths) through projections and captures. An implementation's decision to pool a literal cannot make an otherwise invalid borrow legal.
 
+A successful [fallible conversion](slices.md#fallible-conversions) can wrap a borrow in `some`. The wrapper does not keep a backing temporary alive. An independent `to_array<N>()` result may outlive the source when every copied element's own dependencies permit it.
+
 ## Traversal scope
 
 ```text

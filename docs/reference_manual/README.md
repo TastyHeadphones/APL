@@ -12,6 +12,9 @@ This manual is for compiler implementers and SI agents working on ASC. It maps A
 | [Lower an element borrow or replacement](array-borrows.md) | What authority accompanies an address? When does a slot remain initialized after a transfer? |
 | [Lower fixed arrays without losing shape](array-values.md) | What must hold before flattening, copying, comparing or widening a load? |
 | [Verify temporary owners and asynchronous leases](borrow-lifetimes.md) | Which obligations remain on each exit and what must ASIL and AIR retain? |
+| [Verify bounded views and recover fixed shapes](slice-conversions.md) | Which checks refine the shape and which bounds survive a pointer round trip? |
+| [Track container growth and iterator loans](container-iteration.md) | How do ownership and outstanding loans change on removal, relocation and traversal? |
+| [Lower mapped views without changing traversal](layout-mapping.md) | Which layout facts permit addressing, inversion and parallel writes? |
 
 ## Reading and publishing
 

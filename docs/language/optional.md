@@ -25,6 +25,7 @@ let unwrapped: i32 = a              # Error. No implicit extraction.
 | `none` in `rawptr<i32>?` | No pointer value |
 | `some<rawptr<i32>>(null)` | A present raw pointer whose value is null |
 | `some(end)` for a [one-past pointer](pointers.md#position-and-bounds) | Present, but no element at that position |
+| `some(s)` for a [length-zero slice](slices.md#empty-views) | Present view with no authorized element bytes |
 | `some(unit)` | Present, with the sole value of `unit` |
 | `Uninit<T>` | Storage with no established T, outside the two-state Optional model |
 
@@ -88,6 +89,8 @@ let next = move(previous)         # previous is unavailable, next owns it
 
 
 For a writable slot containing a resource, `slot.take()` is a natural subject for a consuming match. On the present path the arm owns the payload. On both paths the original slot remains available and empty. A future `Result<T, E>` can carry failure details where absence alone is insufficient. Its design is separate from optional matching.
+
+A [fallible slice conversion](slices.md#fallible-conversions) can return `none` for a count mismatch. Invalid access permissions remain a static error. The payload of a successful exclusive conversion still transfers a unique loan. A [completed iterator](../stdlib/iterators.md#end-positions) returning `none` cannot invalidate earlier results.
 
 ## Representation
 

@@ -104,6 +104,12 @@ ASC can share dynamic bounds or eliminate statically redundant fields internally
 
 For atomic operations, [optimization and evidence](atomic-optimization.md) also cover the original modification order, synchronization, external observers, volatile transactions and progress guarantees. Range disjointness is only one part of the proof.
 
+## Views and structural changes
+
+A [view conversion](../reference_manual/slice-conversions.md) can share address arithmetic and proof results with its parent only within the new authority. Preserve the current origin, checked element and byte endpoints, layout, initialized region and last dependent use. A count of zero can remove element operations without removing an identity or lifetime dependency. Derive traversal completion from its domain.
+
+For [growable owners](../reference_manual/container-iteration.md), track structural effects independently of the need to allocate. Reject an ordinary append across a live view even after a successful reservation. For [mapped views](../reference_manual/layout-mapping.md) compare whole byte footprints before permitting independent exclusive outputs. A distinct coordinate or a distinct start address alone proves too little.
+
 ## Verification budgets
 
 Verification effort and optimization level are independent. The following grades are proposed work budgets. They describe intended coverage. An actual claim needs recorded evidence for a specific property and build.
@@ -129,6 +135,9 @@ Reuse proof results only for matching dependencies, including the body, contract
 | Replace `p.offset(8sz)` with `p.offset(9sz)` on eight elements | Reject movement. At 8 only the load is invalid. |
 | Copy an optional containing an exclusive resource | Require an explicit transfer, even if the current value is absent |
 | Insert `take()` between a presence test and `value()` | Invalidate the earlier presence fact |
+| Borrow an empty array through a zero-byte view | Require the full row storage even when the element count matches |
+| End a mutable traversal with an earlier output still live | Reject invalidation until the last dependent use |
+| Change a Morton crop origin without changing its extent | Recompute the parent mapping and dependent alias proofs |
 | Move a resize before the last use of a derived pointer | Diagnose both the invalidation and the later use |
 | Change a platform alias fact from No to May | Recheck dependent load reuse and any cached proof |
 | Split at byte 64 with 128-byte maintenance granules | Data ranges disjoint, maintenance footprints overlap |

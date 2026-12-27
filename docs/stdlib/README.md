@@ -6,6 +6,31 @@
 
 Keep the source language small. Give library operations typed signatures, contracts and reference behavior. Preserve recognized algorithms in ASIL and AIR-H so ASC can select an implementation after it knows the execution environment. Recognition depends on a resolved declaration and its contract. A user function with the same name receives no special treatment.
 
+## Three layers
+
+| Layer | Examples | Responsibility |
+| --- | --- | --- |
+| Language core | `i32`, `f32`, `bool`, `ptr<T>`, `Array<T, N>` | Fundamental values, operations and safety rules |
+| Intrinsic standard library | `DynamicArray<T, A>`, `Allocator`, `Buffer<T>`, `Iterator` | Library abstractions with contracts that ASC understands |
+| General standard library | Sorting, search, math, file and network operations | Reusable algorithms and services built on those guarantees |
+
+Write intrinsic library types in inspectable AL with a reference implementation and a precise ASIL contract. ASC may recognize a resolved operation and provide target-specific lowering. User implementations can participate by satisfying the same contract. Substituting an implementation requires evidence for the relevant properties, including effects, aliasing, ownership and errors. The boundary keeps allocation and growth policies out of the core grammar.
+
+A [dynamic array](dynamic-arrays.md) owns storage through its [allocator](allocators.md). It can lend a [slice](../language/slices.md) of its initialized prefix and supply an [iterator](iterators.md) with a specified access mode. [Mapped views](../language/storage-layouts.md) extend the coordinate model. The [container roadmap](container-roadmap.md) distinguishes unresolved extensions from these rules.
+
+## Container design rules
+
+| Boundary | Invariant | Consequence |
+| --- | --- | --- |
+| [Owner to allocation](allocators.md#allocator-type-and-instance) | Preserve the correct reclamation path | Two instances of one allocator type can own distinct pools |
+| [Capacity to count](dynamic-arrays.md#ownership-and-extent) | Only the live prefix contains initialized elements | Reserving slots cannot authorize reads of them |
+| [Parent to subview](../language/slices.md#selecting-an-interval) | Derivation cannot restore excluded authority | Converting back to a pointer keeps narrowed bounds |
+| [Empty view to owner](../language/slices.md#empty-views) | Identity and lifetime can survive a zero count | A live cursor can still depend on the allocation |
+| [Runtime count to static extent](../language/slices.md#from-a-slice-to-a-fixed-array) | Prove all requirements of the destination | Shape alone cannot justify a whole-object borrow |
+| [Required to fallible operation](../language/slices.md#fallible-conversions) | Only a declared value mismatch can become absence | A missing permission still fails static checking |
+| [Advance to exhaustion](iterators.md#end-positions) | Completion belongs to the traversal domain | An item loan can remain live after the final step |
+| [Parent layout to crop](../language/storage-layouts.md#subview-composition) | Compose the coordinate transform with the parent map | A crop of a Morton surface can have nonconstant steps |
+
 ## Proposed module map
 
 The modules and call spellings below are design proposals. This repository currently contains design notes and reference experiments.
@@ -16,13 +41,14 @@ The modules and call spellings below are design proposals. This repository curre
 | `std.bit` | Bit tests, permutations and scalar reductions | [`bit.test` and `bit.reduce_or`](../language/bit-operations.md) |
 | `std.numeric` | Conversions, precision and saturation | [Conversion policies](../language/conversions.md) |
 | `std.range` | Intervals, strides, reversal and multidimensional coordinates | [`Range<T>` and `RangeND<T, N>`](../language/ranges.md) |
+| `std.collection` | Growable owners and traversal | [Dynamic arrays](dynamic-arrays.md) and [iterators](iterators.md) |
 | `std.algorithm` | Search, sort, map, scan and reduction | [Algorithm contracts](#algorithm-contracts) |
 | `std.linalg` | Vector and matrix operations | [Matrix product](../../README.md#al-source-language) |
 | `std.tensor` | Tensor operations, shapes and reductions | [Arithmetic and accumulation](../language/arithmetic-contracts.md#mixed-precision-and-reproducibility) |
 | `std.signal` | FFT, convolution and filtering | Transform direction, scaling and boundary handling |
 | `std.geometry` | Spatial transforms and intersection tests | Coordinate conventions and boundary inclusion |
 | `std.parallel` | Parallel algorithms, task partitioning and synchronization | [SPMD domains](../language/spmd.md#dispatch-over-a-domain) |
-| `std.memory` | Owned storage, views, layouts and transfers | [Ownership](../language/ownership.md) and [memory domains](../language/memory-domains.md) |
+| `std.memory` | Owned storage, views, layouts and transfers | [Allocators](allocators.md), [layouts](../language/storage-layouts.md) and [memory domains](../language/memory-domains.md) |
 | `std.hardware` | Target features, limits and native support | [Dispatch capabilities](../compiler/dispatch-order.md#capability-queries) |
 
 These groupings allow existing built-ins to keep their AL spellings. The module and import design will determine how library names become visible.

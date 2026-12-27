@@ -15,7 +15,7 @@ For an eligible element type T, let `S = bytewidth(T)` and `A = alignof(T)` in b
 | Object size for zero N | A |
 | Accessible span of the element view | `N * S`, even when N is zero |
 
-Apply these formulas recursively. The last axis varies fastest. For `Array<T, M, N>` the row stride is `bytewidth(Array<T, N>)`. Use checked layout arithmetic. Reject an unrepresentable type layout even if the optimizer could eliminate a particular object. Preserve [observable padding](ownership.md#observable-padding). Alternative explicit layout policies remain open. [Dispatch order](../compiler/dispatch-order.md) alone cannot change the layout.
+Apply these formulas recursively. The last axis varies fastest. For `Array<T, M, N>` the row stride is `bytewidth(Array<T, N>)`. Use checked layout arithmetic. Reject an unrepresentable type layout even if the optimizer could eliminate a particular object. Preserve [observable padding](ownership.md#observable-padding). The [mapped view model](storage-layouts.md) covers other storage arrangements. Syntax for changing a fixed array's default layout remains open. [Dispatch order](../compiler/dispatch-order.md) alone cannot change the layout.
 
 Assume `bytewidth(i32) == 4usz` and `alignof(i32) == 4usz`.
 
@@ -27,6 +27,8 @@ Assume `bytewidth(i32) == 4usz` and `alignof(i32) == 4usz`.
 | `Array<i32, 0, 16>` | 0 | 0 | 0 | 4 |
 
 An empty array occupies one alignment unit so adjacent addressable row objects can have distinct positions and positive stride. Its `as_ptr()` authorizes **zero** element bytes. A pointer to a row object and a pointer into that row therefore have different bounds. Elide unused storage only if identity, lifetime and observable behavior are preserved.
+
+The [slice-to-array check](slices.md#zero-extent-follows-the-storage-rule) uses the entire target size. A zero-byte view cannot supply an alignment unit. Borrowing a positive number of elements also requires checking the actual start alignment after slicing. A known count alone never strengthens alignment.
 
 ## Object alignment
 

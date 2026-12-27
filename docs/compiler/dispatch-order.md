@@ -14,6 +14,8 @@
 
 A serial loop with an observable early exit must retain its specified prefix. An independent pointwise kernel can use different issue orders. A [parallel search](../stdlib/README.md#which-pixel-is-first) can preserve the first logical match using a reduction. Prove the legality of a change before estimating its cost. Respect dependencies, failure paths, control transfers, cleanup, atomic and volatile effects, [arithmetic order](../language/arithmetic-contracts.md#mixed-precision-and-reproducibility) and [collective participation](../language/spmd.md#divergence-and-synchronization).
 
+For example, Morton dispatch interleaves coordinates local to the work domain. An existing surface has its own [storage mapping](../language/storage-layouts.md#subview-composition). A crop must first recover the corresponding parent texel before calculating its address. Never use a group issue index as an element offset without an independent mapping proof. Opaque textures may expose sampling without exposing any address map.
+
 ## Schedule requests
 
 **Proposed spellings.** Apply these attributes to a dispatch or its schedule. A request for order applies to the workgroup grid by default in these sketches.
