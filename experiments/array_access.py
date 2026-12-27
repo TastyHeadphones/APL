@@ -143,6 +143,15 @@ class ArrayAccessCases(unittest.TestCase):
             p.offset(-1)
         self.assertEqual(q.offset(-1).load(data), 4)
         self.assertEqual(q.offset(1).load(data), 6)
+        with self.assertRaises(IndexError):
+            p.offset(251)
+        array_end = q.offset(251)
+        self.assertEqual(array_end.pos, len(data))
+        with self.assertRaises(IndexError):
+            array_end.load(data)
+        self.assertEqual(array_end.offset(-1).load(data), 255)
+        with self.assertRaises(IndexError):
+            q.offset(252)
 
     def test_replacement_preserves_slot(self):
         first, incoming = object(), object()
