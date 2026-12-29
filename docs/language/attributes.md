@@ -129,7 +129,13 @@ ASC checks the target kind, argument types, required constant values, inheritanc
 | `@seqcode` | [Statement and region boundaries](memory-ordering.md#compiler-ordering) | Executable block | Constrains the region |
 | `@critical` | [Exclusion and cleanup](volatile-and-mmio.md#critical-sections) | Executable block | Guards the dynamic extent |
 | `@requires_lock_free` | [Implementation requirement](../compiler/atomic-lowering.md#implementation-strategies) | Function | Check reachable operations |
-| `@requires_progress` | [Proposed scheduling requirement](synchronization.md#three-levels-for-future-gpu-and-npu-lowering) | Kernel | Check at dispatch |
+| `@requires_progress`, `@requires_concurrent_residency` | [Scheduling obligations](../compiler/resource-admission.md#progress-and-concurrent-residency) | SPMD entry | Check the required peers at dispatch |
+| `@requires_resource`, `@resource_budget` | [Resource limits](resource-contracts.md#resource-amounts-and-progress) | Entry or schedule | Check usage over the declared domain and lifetime |
+| `@place` | [Required placement](resource-contracts.md#code-and-data-placement) | Function or storage object | No |
+| `@prefer` | Placement preference | Eligible declaration, file or declaration group | Only applicable defaults |
+| `@resident`, `@data_access` | [Code and data reachability](../compiler/memory-placement.md#execution-path-residency) | Function | Check reachable paths |
+| `@no_heap`, `@no_block`, `@no_runtime_call` | [Effect restrictions](resource-contracts.md#code-and-data-placement) | Function | Check reachable operations |
+| `@requires_privilege`, `@interrupt_handler` | [Entry conditions](resource-contracts.md#privileged-operations) | Function | Check callers and platform binding |
 | `@optimize` | Hint | File, group, function, block | Yes |
 | `@diagnostic` | Diagnostic policy | File, group, function, block | Yes |
 | `@align(N)` | [Minimum storage alignment](alignment.md#object-alignment) | Addressable `let` or `var` object | No |
@@ -146,7 +152,7 @@ ASC checks the target kind, argument types, required constant values, inheritanc
 | `@may_alias`, `@noalias` | [Access relationships](memory-domains.md#address-space-alias-matrix) | Function and named regions | No |
 | `@verify` | [Proposed proof requirement](../compiler/memory-verification.md#verification-budgets) | Function | No |
 
-The `@optimize`, diagnostic and intrinsic spellings are proposals. Further possibilities include `@vectorize` and optimization goals. [`static_assert`](compile-time-evaluation.md#static-assertions) is a separate built-in form. The parser recognizes the complete `@if_enabled` chain. An attribute descriptor cannot synthesize its syntax. An unknown or malformed semantic attribute must never be treated as an ignorable hint.
+Placement, privilege, resource, optimization, diagnostic and intrinsic spellings are proposals. Fields such as `minimum = 32768usz` are attribute settings. AL [function calls](functions.md) still use positional arguments. Further possibilities include `@vectorize` and optimization goals. [`static_assert`](compile-time-evaluation.md#static-assertions) is a separate built-in form. The parser recognizes the complete `@if_enabled` chain. An attribute descriptor cannot synthesize its syntax. An unknown or malformed semantic attribute must never be treated as an ignorable hint.
 
 | Input | Expected response |
 | --- | --- |

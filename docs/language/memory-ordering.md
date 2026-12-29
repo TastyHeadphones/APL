@@ -22,7 +22,7 @@
 | Failed CAS | yes | yes | — | — | yes |
 | Memory fence | — | yes | yes | yes | yes |
 
-A failed CAS performs only a read. The proposed first AL profile uses a conservative pair rule, identical for strong and weak CAS. The implementation must validate the two effective orders together.
+A failed CAS performs only a read. The proposed AL baseline uses a conservative pair rule, identical for strong and weak CAS. The implementation must validate the two effective orders together.
 
 | Success | Allowed failure orders |
 | --- | --- |

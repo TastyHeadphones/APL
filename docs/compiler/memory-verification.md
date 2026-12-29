@@ -110,6 +110,12 @@ A [view conversion](../reference_manual/slice-conversions.md) can share address 
 
 For [growable owners](../reference_manual/container-iteration.md), track structural effects independently of the need to allocate. Reject an ordinary append across a live view even after a successful reservation. For [mapped views](../reference_manual/layout-mapping.md) compare whole byte footprints before permitting independent exclusive outputs. A distinct coordinate or a distinct start address alone proves too little.
 
+## Mapping, intervention and lifetime
+
+Check [protection granularity](memory-placement.md#protection-granularity) and agent rights as well as loan bounds and cache maintenance. A [resource generation](resource-admission.md#reconfiguration) can change while the allocation identity and diagnostic generation G stay equal. Preserve every mapping and permission needed by a live lease. Revalidate analyses relying on changed bindings.
+
+A [debugger write](astra-dbg.md#bounds-evidence-and-intervention) can invalidate an assumption outside the source program's write graph. Associate each eliminated check with the relevant invariant and variant. A debugger needs a valid continuation, a safe restart or a refusal when that evidence fails.
+
 ## Verification budgets
 
 Verification effort and optimization level are independent. The following grades are proposed work budgets. They describe intended coverage. An actual claim needs recorded evidence for a specific property and build.

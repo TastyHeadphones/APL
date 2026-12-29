@@ -65,7 +65,7 @@ define SIZE = u8(256u32)                     # 0u8
 define HAS_U24 = target.supports_uint(24)    # bool
 ```
 
-[Explicit wrapping](conversions.md#integer-conversion-policies) produces the same value on all targets. The [width query](integer-types.md#target-queries) can differ across devices. Both definitions are available to later static conditions.
+[Explicit wrapping](conversions.md#integer-conversion-policies) produces the same value on all targets. The [width query](integer-types.md#target-queries) can differ across devices. Both definitions are available to later static conditions. Publish the resolved type, value and relevant [profile dependencies](../compiler/profile-lowering.md#asil-snapshots) with an exported definition. Reevaluate dependent static branches when those inputs change.
 
 ### Negative tests
 
@@ -102,4 +102,4 @@ Here `C2047` identifies `PAGE_SIZE` in the same snapshot. An editor can ask sepa
 ## Open questions
 
 - How should a generic body express a definition that depends on an as-yet unknown shape? The strict definition-site rule currently excludes unresolved values.
-- Should module exports of target-dependent definitions carry a target profile in their semantic identity?
+- How should a module encode stable export IDs across target-dependent variants of a definition?

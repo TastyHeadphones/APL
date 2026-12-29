@@ -4,6 +4,6 @@
 
 This directory is reserved for tests of implemented language and toolchain behavior. The current [reference experiments](../experiments/README.md) carry their own checks. There is no project-wide test runner yet.
 
-For each test, identify the rule or regression, give the smallest input that exercises it and state the expected value, diagnostic or observable effect. Document the command and any target requirements.
+For each test, identify the rule or regression, give the smallest input that exercises it and state the expected value, diagnostic or observable effect. Document the command and any target requirements. [Deployment cases](../docs/reference_manual/target-profiles.md#regression-cases) and [debugger cases](../docs/reference_manual/dispatch-debugging.md#regression-cases) distinguish a rejected image or launch from a runtime failure.
 
 For example, the [integer conversion rules](../docs/language/conversions.md#reference-values) give three useful cases for the same input. Converting `-1i32` to `u8` yields 255 with wrapping, 0 with saturation and overflow with a checked conversion. A future test can compare compile-time and runtime results for all three.

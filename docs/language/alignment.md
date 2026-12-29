@@ -32,7 +32,7 @@ The [slice-to-array check](slices.md#zero-extent-follows-the-storage-rule) uses 
 
 ## Object alignment
 
-`@align(N)` on an addressable `let` or `var` declaration requests a minimum byte alignment for that object. The same rule covers scalars and aggregates. N must be a positive power of two, representable as a compile-time `usize`, at least the natural alignment and supported for the target placement. A bare integer in this position has `usize` context. Reject invalid, weakening, conflicting or unsupported requests. Never silently round down. A target support query such as `target.supports_alignment(64usz)` can guard a declaration with [conditional compilation](compile-time-evaluation.md#selection-rules). Check the concrete storage class and address space as well.
+`@align(N)` on an addressable `let` or `var` declaration requests a minimum byte alignment for that object. The same rule covers scalars and aggregates. N must be a positive power of two, representable as a compile-time `usize`, at least the natural alignment and supported for the target placement. A bare integer in this position has `usize` context. Reject invalid, weakening, conflicting or unsupported requests. Never silently round down. A target support query such as `target.supports_alignment(64usz)` can guard a declaration with [conditional compilation](compile-time-evaluation.md#selection-rules). Check the concrete storage class and address space as well. When combined with [`@place`](resource-contracts.md#code-and-data-placement), the final address must satisfy both constraints. Region padding consumes deployment capacity without changing array stride.
 
 ```text
 @align(16) var counter = 0u32

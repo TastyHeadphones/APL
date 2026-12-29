@@ -178,5 +178,5 @@ The integer rule for wrapping addition does not define floating-point addition. 
 
 - Should `i32` become the default for unsuffixed integer literals?
 - How should the parser and type checker represent the minimum signed value, such as `-128i8`?
-- Should the portable profile require 128-bit integers? Which scalar floating-point formats and aggregate types belong in that profile?
+- Should the portable language baseline require 128-bit integers? Which formats and aggregates must each [execution profile](../compiler/target-profiles.md) support?
 - Should right shift depend on signedness? See the [candidate operator mapping](operators.md#operator-mapping).

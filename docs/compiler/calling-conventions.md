@@ -60,6 +60,8 @@ The optimizer should compare register moves, spills, wrapper costs and code size
 
 **Proposal.** Objects built separately should agree on a target, a native ABI version and all layout options that affect the boundary. Record those facts in build metadata and reject incompatible combinations unless a verified adapter exists. A source-level `pub` alone does not promise a stable DLL export.
 
+Matching [profile names](target-profiles.md#composition-and-versioning) alone cannot establish compatibility. A [host-to-device binding](profile-lowering.md#linking-and-packaging) checks the transport schema, address spaces, transfers and completion obligations independently of either endpoint's native calling convention. Include wrappers and thunks in [path residency](memory-placement.md#execution-path-residency) checks.
+
 One possible configuration for **32-bit Windows on x86** follows. These keys illustrate a design for ASC.
 
 ```toml

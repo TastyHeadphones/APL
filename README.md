@@ -4,9 +4,9 @@
 
 Astra is a programming language and compiler design for people and AI agents working across CPUs, GPUs, NPUs, and DSPs. A developer can write a matrix product, a GPU specialist can add a tile schedule, and an editor can show a caller the function's contract without loading either implementation.
 
-> **Project status — design draft.** This document records the architecture and illustrates how the pieces fit together. The grammar, API signatures, command lines, and encodings are proposals. The [reference experiment](#reference-experiment), [matrix experiments](experiments/README.md#run-all-three), [domain search](experiments/README.md#domain-dispatch-and-search), [statement boundaries](experiments/README.md#statement-boundaries), [aggregate semantics](experiments/README.md#array-initialization-and-struct-identity), [array access](experiments/README.md#array-access), [array lifetimes](experiments/README.md#array-values-and-lifetimes), [container semantics](experiments/README.md#container-semantics) and [layout mapping](experiments/README.md#layout-mapping) use Python 3.8 or later. The [range experiment](experiments/README.md#unsigned-range-iteration) uses C++17. The Astra examples are design sketches for a future toolchain.
+> **Project status — design draft.** The AL grammar, tool interfaces, commands and encodings are proposals. The [reference demo](#reference-experiment) and [Python experiments](experiments/README.md) run on Python 3.8 or later. The [range experiment](experiments/README.md#unsigned-range-iteration) uses C++17. ASC and Astra DBG are design proposals. Try the [interactive admission model](docs/programming_guide/dispatch-debugging.md) without a compiler or GPU.
 
-[Design philosophy](#design-philosophy) · [Open research](#open-research-and-ai-collaboration) · [Overview](#overview) · [AL](#al-source-language) · [Standard library](docs/stdlib/README.md) · [ASIL](#asil-semantic-interface) · [AIR](#air-intermediate-representation) · [ASC](#asc-compiler) · [Reference](#reference-experiment) · [Experiments](experiments/README.md) · [Repository layout](#repository-layout) · [Contributing](#contributing)
+[Design philosophy](#design-philosophy) · [Open research](#open-research-and-ai-collaboration) · [Overview](#overview) · [AL](#al-source-language) · [Standard library](docs/stdlib/README.md) · [ASIL](#asil-semantic-interface) · [AIR](#air-intermediate-representation) · [ASC](#asc-compiler) · [Target profiles](docs/compiler/target-profiles.md) · [Astra DBG](docs/compiler/astra-dbg.md) · [Reference](#reference-experiment) · [Experiments](experiments/README.md) · [Repository layout](#repository-layout) · [Contributing](#contributing)
 
 Start with the [Programming Guide](docs/programming_guide/README.md) to write AL or the [Compiler Reference Manual](docs/reference_manual/README.md) to implement it. Both open with fixed-array access. Humans and SI agents can read one topic at a time.
 
@@ -68,6 +68,24 @@ A [Morton crop](docs/programming_guide/layout-mapping.md) keeps the parent's add
 
 An empty slice grants zero element bytes. The [whole-object storage check](docs/language/slices.md#zero-extent-follows-the-storage-rule) already explains why that view cannot lend an addressable empty array.
 
+### Profiles, resources and debugging
+
+> **Portability comes from preserving semantics across execution environments. Specialization comes from understanding their differences.**
+
+[Target profiles](docs/compiler/target-profiles.md) describe what a program may rely on. A semantic operation may be implemented by instructions, hardware configuration, runtime services, or a verified combination of them. A [native Morton dispatch](docs/compiler/profile-lowering.md#one-domain-two-implementations) can leave the shader binary unchanged.
+
+> **Every operation must respect the capabilities, permissions, ownership, and lifetime of all resources on which it depends.**
+
+The correctness of a program extends beyond its instructions to the placement, initialization, and availability of every resource required for its execution. [Disjoint storage does not necessarily imply independently configurable protection.](docs/compiler/memory-placement.md#protection-granularity) The [transfer of dispatch ownership](docs/compiler/resource-admission.md#hardware-resource-enable-masks) shall never implicitly expand resource access authority.
+
+> **Resource availability is an observation. Resource reservation is a commitment.**
+
+[Resource requirements](docs/language/resource-contracts.md) define the conditions for correctness. Resource preferences guide optimization. Resource budgets constrain implementation choices. The ability to execute an operation does not imply the ability to complete it. Execution progress and resource availability must be considered whenever correctness depends on them.
+
+> **Configuration may specialize an implementation, but shall never silently weaken the program's semantic guarantees.**
+
+Every effective configuration shall be explainable in terms of its [origin, precedence, constraints, and dependencies](docs/compiler/configuration.md#configuration-provenance). [Astra DBG](docs/compiler/astra-dbg.md) uses that evidence to explain, for example, why adding a probe can prevent a dispatch from starting.
+
 ### Three guiding principles
 
 > **The language defines what is legal.**
@@ -103,6 +121,7 @@ Consider a code review for a change from 16 × 16 tiles to 32 × 8 tiles. The re
 | ASIL | Astra Semantic Interface Language | A compact, queryable view of types, contracts, algorithms, schedules, and dependencies |
 | AIR | Astra Intermediate Representation | The operations and constraints a compiler can transform, verify, and lower |
 | ASC | Astra Compiler | The toolchain that builds the semantic model, serves queries, and generates target code |
+| Astra DBG | Proposed semantic debugger | Build decisions, runtime observations and the evidence behind an explanation |
 
 APL and AL refer to the same language project. This document uses **AL** when discussing source syntax. **ASIL** always denotes the semantic interface. **AIR** denotes the compiler representation.
 
@@ -148,6 +167,14 @@ These drafts separate current design choices from proposals and open questions. 
 | [Characters and strings](docs/language/text.md) | What distinguishes a scalar, a code unit and a grapheme in immutable UTF-8 and UTF-16 strings? |
 | [Range values and multidimensional domains](docs/language/ranges.md) | How do strides, reversal, exact counts and coordinate order work? |
 | [Standard library](docs/stdlib/README.md) | What does an algorithm promise before ASC chooses a target implementation? |
+| [Target profiles](docs/compiler/target-profiles.md) | Which platform facts can an entry assume, and how do profile versions and extensions compose? |
+| [Profile-aware lowering and linking](docs/compiler/profile-lowering.md) | How do ASIL, AIR and ASC preserve a contract across native code, hardware configuration and runtime services? |
+| [Placement and resource contracts](docs/language/resource-contracts.md) | Which requirements are mandatory and which are preferences? |
+| [Memory layout and protection](docs/compiler/memory-placement.md) | Can a handler still run while flash is unavailable? |
+| [Application settings and provenance](docs/compiler/configuration.md) | Which rule selected a buffer size and how can it change at runtime? |
+| [Deployment and reproducibility](docs/compiler/deployment.md) | When can an application release its backing store, and what would a replay require? |
+| [Resource topology and admission](docs/compiler/resource-admission.md) | Which peers may run, and how long does a reservation last? |
+| [Astra DBG](docs/compiler/astra-dbg.md) | How do the prompt and an agent explain a rejected dispatch or an optimized check? |
 | [Dispatch order](docs/compiler/dispatch-order.md) | How do tiling and Morton dispatch preserve logical traversal on a particular device? |
 | [First-class SPMD](docs/language/spmd.md) | How does a logical dispatch run on scalar CPUs, SIMD lanes and GPU workgroups? |
 | [Statement termination](docs/language/statement-termination.md) | When does a line continue, and why do `{ 42i32 }` and `{ 42i32; }` agree? |
@@ -337,6 +364,8 @@ semantic.get_callers("F1024")
 
 The first query illustrates a type lookup in a graphics project. The other four refer to the matrix product. The [search example](docs/stdlib/README.md#what-asil-exposes) shows separate algorithm and schedule responses for a standard library operation. A caller review might use just the contract and callers. An optimization pass can request the algorithm and one device schedule, then inspect the target capabilities before suggesting a change.
 
+For a target review, [request a profile projection](docs/compiler/profile-lowering.md#asil-snapshots) with `semantic.get_requirements("F1024")` and `semantic.check_compatibility("F1024", "MyGPU")`. A static compatibility result can leave a pending runtime check. [Astra DBG](docs/compiler/astra-dbg.md#one-session-two-interfaces) can retrieve the decision for one real submission when that evidence exists.
+
 The [aggregate type example](docs/compiler/semantic-analysis.md#aggregate-types-and-initializers) shows how a query expands an interned anonymous type without adding a source name.
 
 An interactive ASIL session could expose the same information through a function handle.
@@ -468,7 +497,7 @@ grid (%gy, %gx) in (ceil_div(%M, 16), ceil_div(%N, 16)) {
 
 ### Target profiles and extensions
 
-A profile specifies which operations, types, layouts, address spaces, and synchronization scopes a target understands. Each backend implements a subset of AIR. The following are examples of possible routes.
+A [Target Profile](docs/compiler/target-profiles.md) combines an execution environment, privilege model, memory rules, ABI, runtime services and versioned capabilities. Each backend implements a subset of AIR. Keep a program's requirements separate from the selected configuration and the [guarantees for a specific launch](docs/compiler/resource-admission.md). The following are examples of possible routes.
 
 | Target | Entry point | Example route | Example reason to decline |
 | --- | --- | --- | --- |
@@ -498,6 +527,7 @@ The three forms should preserve the same program meaning. An in-memory node can 
 | Types, symbols, and constants | Shared definitions and typed references |
 | Code | Functions, regions, blocks, operations, operands, and results |
 | Contracts and schedules | Semantic obligations, target mappings, and their associations with code |
+| Configuration and bindings | Required descriptor fields, resource assumptions and checks that must survive code generation |
 | Dependencies and semantic index | References to other units and lookup paths for individual symbols |
 | Debug and source map | Optional names, source ranges, and links back to AL declarations |
 
@@ -514,7 +544,8 @@ ASC is the proposed compiler, semantic server, and interactive entry point. Thes
 3. **Build AIR.** Preserve the highest-level operation available and identify any author-supplied schedules or lower-level bodies.
 4. **Select and verify a plan.** Match the target profile, check resource limits and numerical constraints, and reject illegal candidates.
 5. **Lower and emit.** Use a compatible backend at the appropriate AIR level. An initial CPU implementation can use LLVM IR for native code generation.
-6. **Validate.** Compare against a reference implementation and retain diagnostics, selected schedules, and measurements for review.
+6. **Link and package.** Check native entries and host-to-device bindings. Emit [build and deployment manifests](docs/compiler/deployment.md) and identify obligations for the platform loader, runtime and driver.
+7. **Validate.** Compare against a reference implementation and retain diagnostics, selected schedules, and measurements for review.
 
 The [ASC diagnostics proposal](docs/compiler/diagnostics.md) shows how a single parser error can drive a terminal message, an IDE quick fix and a structured response for an AI agent. [Runtime diagnostics](docs/compiler/diagnostics.md#asc-runtime-diagnostics) explain failed checks without changing the language's safety guarantees.
 
@@ -535,7 +566,7 @@ These modes are proposed policies. A developer could ask for a small context bud
 
 [Verification budgets](docs/compiler/memory-verification.md#verification-budgets) are independent of these modes. A quick development build may run checked code while a stronger proof is pending. Only verified properties can be reported as proved.
 
-For reproducible builds, a tuning run should record the device profile, input shapes, toolchain version, candidate set, chosen schedule, and benchmark method. A later build can reuse a validated schedule without repeating the search. If measurements are unavailable, the compiler should identify a selection as estimated.
+For reproducible builds, a tuning run should record the device profile, input shapes, toolchain version, candidate set, chosen schedule, and benchmark method. A later build can reuse a validated schedule without repeating the search. If measurements are unavailable, the compiler should identify a selection as estimated. Distinguish [reproducing a build, a deployment and an execution](docs/compiler/deployment.md#three-reproducibility-claims).
 
 ### Proposed command line
 
@@ -638,7 +669,7 @@ The [tile limit experiment](experiments/README.md#tile-limits) adds a hardware c
 | [docs/](docs/) | Language, [standard library](docs/stdlib/README.md) and compiler design notes. Start with the [topic index](#language-design-notes). |
 | [docs/programming_guide/](docs/programming_guide/README.md) | Task-oriented AL examples and expected results. |
 | [docs/reference_manual/](docs/reference_manual/README.md) | ASC implementation decisions, proofs and regression cases. |
-| [experiments/](experiments/README.md) | Runnable prototypes for tile limits, ASIL query invalidation, AIR encoding, unsigned range iteration, multidimensional dispatch, statement boundaries, aggregate semantics, array access, borrow lifetimes, container semantics and layout mapping. |
+| [experiments/](experiments/README.md) | Runnable prototypes for tile limits, ASIL query invalidation, AIR encoding, unsigned range iteration, multidimensional dispatch, statement boundaries, aggregate semantics, array access, borrow lifetimes, container semantics, layout mapping, placement and dispatch admission. |
 | [src/](src/README.md) | Future compiler and toolchain implementations. |
 | [tests/](tests/README.md) | Future conformance and regression tests for implemented behavior. |
 | [examples/](examples/README.md) | Example AL programs and their expected results. |
@@ -662,7 +693,8 @@ For a design proposal, include a motivating program, the expected result, a fail
 
 - Which parts of a contract can ASC prove statically, and which need runtime checks or explicit assumptions?
 - How should symbol identities survive renames, moves, overload changes, and separate compilation?
-- How should an author mark a schedule as preferred or mandatory?
+- How should schedule requirements generalize beyond [dispatch order](docs/compiler/dispatch-order.md#schedule-requests) and [placement](docs/language/resource-contracts.md#code-and-data-placement)?
+- Which scheduler and loader interfaces can establish a [dispatch guarantee](docs/compiler/resource-admission.md#progress-and-concurrent-residency) on each initial profile?
 - Which accuracy bounds should transcendental functions provide, and how should devices expose per-invocation exception flags?
 - Which parts of AIR need stable binary compatibility before the first backend ships?
 

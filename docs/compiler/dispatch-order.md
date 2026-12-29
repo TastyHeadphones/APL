@@ -115,5 +115,6 @@ Only suggest alternatives available to the selected target. Changing a mandatory
 
 - **ASIL and AIR-H** retain the domain origin, extents, coordinate types, selected logical order, algorithm contract and any required mapping. Keep a schedule preference separate from a guarantee.
 - **AIR-M** chooses the tile and assignment level, records target assumptions and proves coverage, mask safety and ordering. Retain a runtime guard for unresolved capabilities.
-- **AIR-L** emits native dispatch configuration or explicit coordinate decoding and guards. Check that every active point observes the correct coordinates and address calculation.
+- **AIR-L or a direct backend** emits the [configuration requirements or explicit coordinate decoding](profile-lowering.md#one-domain-two-implementations) and necessary guards. Check that every active point observes the correct coordinates and address calculation.
+- **Runtime and driver** bind the final descriptor and recheck [eligibility, progress and residency](resource-admission.md). A descriptor-only change can reuse a binary under unchanged assumptions. A core count compiled into an index calculation demands a new check.
 - **IDE and agent queries** expose the selected mapping, whether it is native, the reason for any fallback and the evidence for observable equivalence. Recheck target-dependent decisions after a profile change.

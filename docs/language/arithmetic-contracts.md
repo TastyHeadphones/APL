@@ -96,7 +96,7 @@ let propagated = @arithmetic(nan = propagate) {
 }
 ```
 
-Explicit construction of quiet and signaling NaNs is supported in the design. Candidate spellings include `float.qnan<f32>()` and `float.snan<f32>(payload = 2u32)`. Reject payloads that cannot encode the requested category. Classification candidates include `float.is_nan`, `float.is_qnan`, `float.is_snan`, `float.is_normal`, `float.is_subnormal`, `float.is_finite`, `float.is_infinite`, `float.signbit` and `float.is_negative_zero`. A target-native payload policy would require an explicit loss of portability.
+Explicit construction of quiet and signaling NaNs is supported in the design. Candidate spellings include `float.qnan<f32>()` and `float.snan<f32>(2u32)`. Reject payloads that cannot encode the requested category. Classification candidates include `float.is_nan`, `float.is_qnan`, `float.is_snan`, `float.is_normal`, `float.is_subnormal`, `float.is_finite`, `float.is_infinite`, `float.signbit` and `float.is_negative_zero`. A target-native payload policy would require an explicit loss of portability.
 
 ## Conditions, flags and control flow
 
@@ -144,4 +144,4 @@ Apply the same requirements to [floating arithmetic RMWs](atomic-operations.md#f
 
 ## Performance profiles under review
 
-`strict` is the baseline. A performance profile may allow contraction. A more permissive profile may separately authorize reassociation, approximate reciprocals, flushing, native NaN behavior or ignoring zero signs. None of those permissions follows from another. The exact `balanced` and `fast` bundles, flag names and math library bounds remain proposals. See [compiler configuration](../compiler/semantic-analysis.md#configuration-and-reuse).
+An arithmetic preset is independent of a [Target Profile](../compiler/target-profiles.md#independent-dimensions) and the compiler's optimization effort. `strict` is the baseline. An explicitly selected arithmetic preset may allow contraction. A more permissive preset may separately authorize reassociation, approximate reciprocals, flushing, native NaN behavior or ignoring zero signs. None of those permissions follows from another. The exact `balanced` and `fast` bundles, flag names and math library bounds remain proposals. See [compiler configuration](../compiler/semantic-analysis.md#configuration-and-reuse).

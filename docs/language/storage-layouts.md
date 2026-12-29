@@ -20,7 +20,7 @@ All three can differ. An explicit traversal request cannot relayout existing byt
 | Explicit layout | A specified map converts a valid coordinate to a byte offset | Depends on the mapping contract |
 | Invertible layout | An explicit map | A unique inverse on valid element starts in this view |
 
-Opaque resources can expose sampling without exposing a CPU address. Preserve `texture.sample(sampler, uv)`, the resource, sampler, coordinate convention and numerical requirements through ASIL and AIR-H. A schedule can select compatible hardware sampling or expand the operation for software with an accessible representation. Software may need address modes, mip selection, texel addressing and filtering. Only the addressing step uses the storage map. Opaque native bytes require an authorized mapping or conversion before a software reader can interpret them.
+Opaque resources can expose sampling without exposing a CPU address. Preserve `texture.sample(sampler, uv)`, the resource, sampler, coordinate convention and numerical requirements through ASIL and AIR-H. A schedule can select compatible hardware sampling or expand the operation for software with an accessible representation. Software may need address modes, mip selection, texel addressing and filtering. Only the addressing step uses the storage map. Opaque native bytes require an authorized mapping or conversion before a software reader can interpret them. The [profile lowering example](../compiler/profile-lowering.md#one-domain-two-implementations) shows how the resource binding and dispatch descriptor can change independently of the shader.
 
 ### View families
 

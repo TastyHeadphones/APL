@@ -6,7 +6,7 @@
 
 ## The ten named types
 
-The proposed portable profile has eight fixed-width types and two target-sized types. Signed integers use two's complement. The sign bit counts toward the logical width.
+The proposed portable language baseline has eight fixed-width types and two target-sized types. The [execution profile catalog](../compiler/target-profiles.md#candidate-catalog) describes environments separately from this common type vocabulary. Signed integers use two's complement. The sign bit counts toward the logical width.
 
 | Width in bits | Signed | Unsigned | Example literals |
 | --- | --- | --- | --- |
@@ -104,11 +104,11 @@ define HAS_U24 = target.supports_uint(24)
 
 The three schedule names stand for implementations of the same algorithm. The last must preserve every observable 24-bit result. [Static selection](compile-time-evaluation.md#selection-rules) keeps the unavailable type out of semantic analysis. An ordinary runtime `if` checks both arms.
 
-A native operation query such as `target.supports_native_mul(T)` or `target.supports_native_saturating_cast(i32, i8)` asks about a specific operation on the selected device. A false answer allows a legal software lowering. A true answer alone gives no latency or throughput guarantee. ASC should track target-dependent definitions per compilation configuration and reevaluate them when the target changes.
+A native operation query such as `target.supports_native_mul(T)` or `target.supports_native_saturating_cast(i32, i8)` asks about a specific operation on the selected device. A false answer allows a legal software lowering. A true answer alone gives no latency or throughput guarantee. [Implementation queries](../compiler/profile-lowering.md#queries-and-implementation-choices) can distinguish inline expansion from a runtime helper. Neither the ALU width nor the availability of a software helper determines the target size width. ASC should track target-dependent definitions per compilation configuration and reevaluate them when the target changes.
 
 ## Decisions still open
 
 - Decide whether every profile must support 128-bit integers and whether to add short names and literal suffixes for them.
 - Specify the limits on parameterized widths and the exact result types of layout queries.
 - Specify representable span limits across address spaces for checked [pointer differences](pointers.md#provenance-and-comparisons).
-- Specify how backends classify native operations, including the result width and overflow policy of multiplication.
+- Specify which result widths and overflow policies a backend must expose for each native multiply.

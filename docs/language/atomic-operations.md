@@ -34,7 +34,7 @@ The common operations are load, store, exchange and strong or weak compare-and-e
 
 Construction initializes the payload before publication. It does not define a general implicit conversion from `T` to `Atomic<T>`. Read and update a live object through its operations. Ordinary copying, assignment through a plain alias and concurrent construction or destruction are invalid. A pointer such as `ptr<Atomic<u32>, read_write>` designates an atomic object. A [temporary atomic view](access-modes.md#atomic-borrows) can operate on eligible existing storage without changing its declared layout.
 
-The first design excludes `Atomic<ptr<T>>`. An address update cannot by itself maintain a safe pointer's bounds, provenance and loan. Loading an atomic raw address does not keep the pointee alive, prevent ABA or solve reclamation. Dereference and address reconstruction follow the [unsafe boundary](pointers.md#raw-addresses-and-foreign-storage). Multi-location CAS, general aggregate atomics, atomic handles and a stable atomic ABI remain outside the first profile. A single wide CAS still targets one location.
+The first design excludes `Atomic<ptr<T>>`. An address update cannot by itself maintain a safe pointer's bounds, provenance and loan. Loading an atomic raw address does not keep the pointee alive, prevent ABA or solve reclamation. Dereference and address reconstruction follow the [unsafe boundary](pointers.md#raw-addresses-and-foreign-storage). Multi-location CAS, general aggregate atomics, atomic handles and a stable atomic ABI remain outside the first portable baseline. A single wide CAS still targets one location.
 
 ## Operation results
 

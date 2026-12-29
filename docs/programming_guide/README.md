@@ -15,6 +15,8 @@ Use this guide to write AL, choose an operation and understand what happens at a
 | [Borrow a window and check a tile shape](slice-conversions.md) | Choose a suffix, take an exclusive subview or borrow an exact-size tile. |
 | [Grow an array and keep its loans valid](container-iteration.md) | Reserve space, choose a removal strategy and use the final iterator result safely. |
 | [Read a crop from a Morton surface](layout-mapping.md) | Distinguish parent addresses from local visits and skip padding. |
+| [Take a routine from a workstation to firmware](target-profiles.md) | Pick a profile and check the memory and service requirements of the final image. |
+| [Find out why a GPU dispatch was refused](dispatch-debugging.md) | Ask a Python model about the effect of a probe and inspect missing evidence. |
 
 ## Reading and publishing
 

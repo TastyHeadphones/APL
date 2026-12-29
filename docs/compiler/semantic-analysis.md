@@ -16,6 +16,8 @@ Keep a source position, lexical scope ID and active configuration with each look
 
 ## Front-end sequence
 
+Before selecting target-dependent declarations, bind the [resolved profile](target-profiles.md#composition-and-versioning) and relevant build defaults. Syntax indexing can still be shared. Keep a common ASIL view with [target-specific projections](profile-lowering.md#asil-snapshots) only where the semantic facts agree.
+
 1. Resolve [statement boundaries](line-boundaries.md), build the syntax tree and index declaration headers, body ranges and lexical parents. Preserve inactive syntax for diagnostics.
 2. Resolve imports, ordered bindings and attribute descriptors as they become available. Evaluate reached [`@if_enabled` tests](../language/compile-time-evaluation.md#selection-rules) in source order. Merge active file groups into the enclosing scope. Only active declarations participate in the semantic view. Process earlier compile-time function bodies on demand when an initializer requires them.
 3. Resolve active signatures, canonical types, contracts and exact overload keys. Reject duplicates across transparent declaration groups. Keep position-sensitive visibility for object references inside each body.
@@ -133,4 +135,4 @@ In the [`submit_impl` example](../language/compile-time-evaluation.md#file-scope
 | Change the flag or a target fact used by a reached test | Repeat selection. Rebuild affected imports, overload sets, contracts, captures and dependencies, including those of earlier callers. |
 | Edit an active body without changing its signature | Recheck that body and dependents that used it for evaluation, proof or inlining. Signature-only users can retain their result if all other inputs match. |
 
-Track the reached tests and their dependencies even when no arm is enabled. An inactive body supplies no semantic dependencies for that build. Other configurations may depend on it. Include target identity, actual semantic inputs and compiler policy in reuse decisions. Keep diagnostics and debug locations current even when machine code is reused.
+Track the reached tests and their dependencies even when no arm is enabled. An inactive body supplies no semantic dependencies for that build. Other configurations may depend on it. Include target identity, actual semantic inputs and compiler policy in reuse decisions. Keep diagnostics and debug locations current even when machine code is reused. Track [configuration provenance](configuration.md#configuration-provenance) separately from the resolved value. A changed resource generation can require [new admission evidence](profile-lowering.md#dependency-driven-reuse) without a new binary.

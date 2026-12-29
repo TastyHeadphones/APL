@@ -28,7 +28,7 @@ dispatch transform(ref input, ref mut output, 2.0f32) with {
 }
 ```
 
-The [argument modes](functions.md#passing-a-view) apply to the **dispatch**. Partition the output loan into disjoint per-invocation writes or prove equivalent access restrictions. Never give each invocation a simultaneous exclusive loan over the entire output. For a successful dispatch of size N, the example performs one logical write for each index in `[0, N)`. Zero size produces no invocations. Each invocation owns its local bindings. The program may rely on the index and the specified memory relationships. It cannot rely on which invocation starts first, simultaneous execution or a particular device width.
+The [argument modes](functions.md#passing-a-view) apply to the **dispatch**. Partition the output loan into disjoint per-invocation writes or prove equivalent access restrictions. Never give each invocation a simultaneous exclusive loan over the entire output. For a successful dispatch of size N, the example performs one logical write for each index in `[0, N)`. Zero size produces no invocations. Each invocation owns its local bindings. The program may rely on the index and the specified memory relationships. This example has no guarantee of start order, simultaneous execution or device width. A cooperative entry can state separate [progress and residency requirements](resource-contracts.md#resource-amounts-and-progress).
 
 For this independent kernel a scalar reference is sufficient. Here `input.count()` returns `usize`.
 
@@ -127,7 +127,8 @@ Here `barrier()` is an execution rendezvous. For communication through shared st
 | AL and ASIL | Identify an SPMD entry separately from an ordinary call. Expose domain, access and participation requirements to the caller. |
 | AIR-H | Keep logical invocations, effects, tensor operations and numerical guarantees. |
 | AIR-M | Choose a legal schedule, partition work, derive masks and check synchronization. |
-| AIR-L and backend | Materialize indices, vector instructions, address spaces, guards and device calling conventions. |
+| AIR-L and backend | Materialize indices, vector instructions, address spaces, guards, device calling conventions and hardware configuration requirements. |
+| Runtime and driver | Bind the final variant to an eligible resource generation and verify [admission](../compiler/resource-admission.md) before submission. |
 
 A JIT and an ahead-of-time compiler must agree on the program contract. A device preference may change scheduling. It cannot silently permit a data race, narrower precision or reordered floating-point reductions. On an unsupported target, select a permitted equivalent implementation or identify the failed requirement. A portable graph region may qualify for an NPU even when the surrounding kernel does not.
 
@@ -138,4 +139,4 @@ A JIT and an ahead-of-time compiler must agree on the program contract. A device
 - Use a partial final group to distinguish a guarded data operation from a divergent barrier. Check that collective rewrites preserve the same dynamic participants.
 - Verify that independent writable outputs have disjoint [mapped footprints](storage-layouts.md#properties-for-access-analysis). Reject overlapping exclusive slices. A synchronized or [atomic](access-modes.md) algorithm needs a compatible access contract.
 - Finalize mapped coordinate syntax and subgroup width guarantees.
-- Distinguish [target capability, kernel requirement and dispatch guarantee](synchronization.md#three-levels-for-future-gpu-and-npu-lowering) before specifying detailed GPU or NPU lowering.
+- Test the same [logical program](../compiler/target-profiles.md#independent-dimensions) across mappings. Verify that an absent dispatch guarantee blocks a dependent schedule even on capable hardware.

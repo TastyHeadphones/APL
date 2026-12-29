@@ -15,6 +15,8 @@ This manual is for compiler implementers and SI agents working on ASC. It maps A
 | [Verify bounded views and recover fixed shapes](slice-conversions.md) | Which checks refine the shape and which bounds survive a pointer round trip? |
 | [Track container growth and iterator loans](container-iteration.md) | How do ownership and outstanding loans change on removal, relocation and traversal? |
 | [Lower mapped views without changing traversal](layout-mapping.md) | Which layout facts permit addressing, inversion and parallel writes? |
+| [Verify a target variant from source to entry](target-profiles.md) | Which facts survive specialization, linking and deployment? |
+| [Carry an admission decision into Astra DBG](dispatch-debugging.md) | How can the driver and debugger explain a failed launch using the same evidence? |
 
 ## Reading and publishing
 

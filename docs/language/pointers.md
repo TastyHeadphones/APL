@@ -140,7 +140,7 @@ unsafe {
 }
 ```
 
-The sketch assumes a target with integer-address conversion and a readable aligned object at the resulting location. `rawptr<unit>` supports opaque address passing, byte offsets and explicit raw casts. Reject element offsets, loads and stores on that type. A slot containing a raw pointer has positive size, so `ptr<rawptr<unit>>` can be valid. Reading the slot grants no right to dereference its contents safely.
+The sketch assumes a target with integer-address conversion and a readable aligned object at the resulting location. `unsafe` cannot supply missing [profile permissions](../compiler/target-profiles.md#candidate-catalog). A `portable.sandbox` module cannot acquire a physical mapping by reconstructing an address. `rawptr<unit>` supports opaque address passing, byte offsets and explicit raw casts. Reject element offsets, loads and stores on that type. A slot containing a raw pointer has positive size, so `ptr<rawptr<unit>>` can be valid. Reading the slot grants no right to dereference its contents safely.
 
 Raw dereferences, raw address reconstruction and unchecked entry into the safe system require `unsafe`. Copying a raw pointer never extends storage lifetime. `ptr<i32>(address)` cannot reconstruct a pointer from an integer value. When borrowing an addressable `i32` object, the expression borrows that object itself.
 
