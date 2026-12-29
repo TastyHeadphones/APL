@@ -7,6 +7,7 @@ This directory is reserved for reproducible measurements of compiler, tooling an
 A benchmark should identify the question, baseline and candidate. Include enough information for another contributor to repeat the comparison.
 
 - Record the revision, hardware, software versions, compiler options and input sizes.
+- Record the [effective settings](../docs/compiler/configuration.md#configuration-provenance), partition, instrumentation variant and relevant scheduling guarantees. Report capture overhead or state when it is unknown.
 - Check correctness before timing. Describe warm-up, repetitions, timing boundaries and synchronization.
 - Report units, a summary statistic and variation. Separate measured results from estimates.
 

@@ -46,7 +46,7 @@ The nine ASCII characters before the dragon occupy nine UTF-8 bytes or eighteen 
 
 ## Reproducible text operations
 
-Record the Unicode data version and any segmentation profile used for compile-time text processing. The runtime must provide matching semantics for the same build. Include those dependencies in cached results for normalization or grapheme segmentation. The concrete version and configuration syntax remain open.
+Record the Unicode data version and any segmentation profile used for compile-time text processing. The runtime must provide matching semantics for the same build. Include those dependencies in cached results for normalization or grapheme segmentation and in the [build manifest](deployment.md#build-manifest) when they affect output. The concrete version and configuration syntax remain open.
 
 | Test input | Expected handling |
 | --- | --- |

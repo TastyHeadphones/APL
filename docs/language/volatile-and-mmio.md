@@ -1,6 +1,6 @@
 # Volatile access, MMIO and critical sections
 
-[Access constraints](access-modes.md) · [Memory ordering](memory-ordering.md) · [Progress](synchronization.md) · [Target profiles](../compiler/atomic-lowering.md)
+[Access constraints](access-modes.md) · [Memory ordering](memory-ordering.md) · [Progress](synchronization.md) · [Target profiles](../compiler/target-profiles.md) · [Atomic lowering](../compiler/atomic-lowering.md)
 
 **Design direction.** Specify which accesses must happen, how a device interprets them and which agents can interfere. Each question needs its own evidence. A register that consumes a FIFO entry on read makes the difference observable.
 
@@ -100,7 +100,7 @@ Save the previous mask, disable the covered sources, keep protected effects insi
 
 For a cross-core lock also used by a local interrupt handler, mask the relevant local interrupts **before** acquiring the lock. Acquire with the required scope and ordering. Release the lock before restoring the saved interrupt state. The reverse entry order lets a local ISR preempt the lock owner and spin forever waiting for that owner. All competing agents must follow a compatible protocol. See the [kernel locking example](https://docs.kernel.org/locking/spinlocks.html).
 
-Track effects such as `may_block`, `may_suspend` and `requires_interrupt_progress` through calls. Reject waiting for an event whose only producer is masked, and disallow unsupported blocking or suspension in an IRQ critical section. No amount of spinning fixes an excluded producer. Lock acquisition itself needs a viable owner and scheduling argument. General exception and real-time latency policies remain profile work.
+Track effects such as `may_block`, `may_suspend` and `requires_interrupt_progress` through calls. Reject waiting for an event whose only producer is masked, and disallow unsupported blocking or suspension in an IRQ critical section. No amount of spinning fixes an excluded producer. Lock acquisition itself needs a viable owner and scheduling argument. Check [entry privilege and interrupt ABI](resource-contracts.md#privileged-operations) and [linked path residency](../compiler/memory-placement.md#execution-path-residency) independently. A resident handler can still block on a missing producer. General exception and real-time latency policies remain open.
 
 ## Hardware regression examples
 

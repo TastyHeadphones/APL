@@ -1,6 +1,6 @@
 # Synchronization, waiting and forward progress
 
-[Design index](../../README.md#language-design-notes) · [Ordering and scopes](memory-ordering.md) · [SPMD](spmd.md) · [Device leases](memory-domains.md#asynchronous-leases) · [Target profiles](../compiler/atomic-lowering.md)
+[Design index](../../README.md#language-design-notes) · [Ordering and scopes](memory-ordering.md) · [SPMD](spmd.md) · [Device leases](memory-domains.md#asynchronous-leases) · [Target profiles](../compiler/target-profiles.md) · [Atomic lowering](../compiler/atomic-lowering.md)
 
 **Design direction.** Specify who must arrive, which memory effects must be visible and what lets the producer run. A correct ordering argument can coexist with a permanent wait.
 
@@ -142,11 +142,11 @@ An atomic update's implementation strategy and a producer's opportunity to run a
 | Level | Question | Candidate evidence |
 | --- | --- | --- |
 | Target capability | Which progress mechanisms and domains can the device, scheduler and runtime support? | `target.supports_concurrent_progress(execution_scope.workgroup)`, preemption and cooperative scheduling features |
-| Kernel requirement | Which peers must actually make progress for correctness? | `@requires_progress(concurrent_workgroups)`, waits, barrier participants, producer dependencies |
+| Kernel requirement | Which peers must actually make progress for correctness? | `@requires_progress(workgroup)`, `@requires_concurrent_residency(2)`, waits, barrier participants, producer dependencies |
 | Dispatch guarantee | Can this launch satisfy that requirement under the selected schedule and resources? | Runtime admission using group count, register use, local memory, residency, scheduling guarantees and reservations |
 
 **Counterexample.** Two resident slots contain waiting groups A and B. Each polls a flag with acquire loads. Only queued group C can publish the awaited value. With no preemption or slot release, C cannot start. The device can execute two groups concurrently and every memory access can be legal. Increasing the memory order or adding `spin_hint()` leaves the cycle intact.
 
 Check admission before dependent work starts. If the requirement cannot be established, choose an authorized fallback such as splitting producer and consumer into ordered dispatches, or reject the launch. A transient occupancy sample is inadequate. The guarantee must cover the relevant lifetime. Also check waiting on a divergent peer, a masked ISR and cyclic dependencies between queues.
 
-Future profile work includes the exact progress domains within and between groups, fairness and preemption assumptions, resource accounting, subgroup behavior, thread-local execution, cooperative launch rules and accelerator-specific wait implementations. No universal residency equation or device instruction mapping is implied.
+The [admission model](../compiler/resource-admission.md#progress-and-concurrent-residency) distinguishes residency capacity, a commitment for specific peers, preemption, progress and fairness. An instrumented variant must pass its own admission check. Concrete subgroup behavior, thread-local execution, cooperative launch APIs and per-target wait instructions remain open.

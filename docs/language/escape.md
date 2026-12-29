@@ -76,6 +76,8 @@ await task.completed()
 
 Here `input` is writable and the kernel reads a private copy. Successful `input_released()` covers the last read of the source by this operation. The CPU may now prepare another input while the kernel continues. The task retains the private copy and any output obligations. Its completion establishes only the guarantees in that contract. Verify output initialization, execution order, visibility and any required [cache maintenance](memory-domains.md#maintenance-granularity) before host readback.
 
+A [compute reservation](../compiler/resource-admission.md#query-reserve-and-commit) can outlive that source lease. Releasing the input does not free the kernel's execution resources. [Reconfiguration](../compiler/resource-admission.md#reconfiguration) must account for both, even after a dispatch changes owners.
+
 For a ping-pong buffer, [split](ownership.md#reborrowing-and-splitting) disjoint intervals A and B. While a device reads A, the CPU can update B if its mapping and maintenance requirements also permit it. A shared read lease rules out conflicting writes. An exclusive device write rules out competing reads and writes. With two readers of A, releasing the first never releases the second. Reuse, relocation, unmapping or destruction needs evidence for **all** affected intervals and mappings.
 
 ## Structured concurrency

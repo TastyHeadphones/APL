@@ -243,6 +243,12 @@ note: write through 'p' would violate the destination contract
 | `--check-all` | All diagnostic check groups |
 | `--trace-integer-wrap` | Trace defined wrapping separately, preserving its value and control flow |
 
+## Deployment and debugging
+
+Keep checks and optional reports distinct. A diagnostic setting can increase trace detail. If instrumentation changes a binary, its resource footprint or its observable effects, validate the new variant before use. [Astra DBG](astra-dbg.md) joins the diagnostic with the actual [deployment and capture records](deployment.md#three-records).
+
+Expose the failing predicate and the binding stage. A [rejected dispatch](../reference_manual/dispatch-debugging.md#short-record-for-a-rejected-attempt) should identify the required peer count, available capacity, actual charges and applicable generation. Do not infer an execution stall from an attempt rejected before launch. Missing evidence remains unknown.
+
 ## Analysis roadmap
 
 | Producer | Example finding | Useful evidence |
@@ -254,6 +260,9 @@ note: write through 'p' would violate the destination contract
 | Static analysis | Possible out-of-bounds access | A feasible path, index range and array extent |
 | Performance analysis | Possible divergence within a subgroup | Branch, lane-dependent input and target assumptions |
 | Target validation | Workgroup exceeds a device limit | Requested size, target profile and supported limit |
+| Linker | Handler reaches a helper outside ITCM | Final path, addresses and residency contract |
+| Loader | Incompatible protection settings | Section intervals, phase, requesting agents and shared granule |
+| Driver | Probe invalidates a reservation | Original and candidate variants, charges, generation and admission decision |
 
 Start with shared spans, diagnostic codes and parser recovery. Add semantic traces and revision-aware IDE fixes next. Later analyses can reuse the same format for related locations, symbols and target data. Distinguish required errors from advisory findings. A performance estimate should state its assumptions and remain separate from measured results.
 

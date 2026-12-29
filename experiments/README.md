@@ -2,7 +2,7 @@
 
 [Project overview](../README.md) · [Repository layout](../README.md#repository-layout) · [Contributing](../README.md#contributing)
 
-Choose the [matrix experiments](#run-all-three), [domain dispatch and search](#domain-dispatch-and-search), [statement boundaries](#statement-boundaries), [aggregate semantics](#array-initialization-and-struct-identity), [array access](#array-access), [array lifetimes](#array-values-and-lifetimes), [container semantics](#container-semantics), [layout mapping](#layout-mapping) or [unsigned range iteration](#unsigned-range-iteration). Each runs independently with its language's standard library. The results describe these models. The AL grammar, ASC implementation and AIR wire format remain open to revision.
+Choose the [matrix experiments](#run-all-three), [domain dispatch and search](#domain-dispatch-and-search), [statement boundaries](#statement-boundaries), [aggregate semantics](#array-initialization-and-struct-identity), [array access](#array-access), [array lifetimes](#array-values-and-lifetimes), [container semantics](#container-semantics), [layout mapping](#layout-mapping), [deployment checks](#deployment-checks), [dispatch admission](#dispatch-admission) or [unsigned range iteration](#unsigned-range-iteration). Each runs independently with its language's standard library. The results describe these models. The AL grammar, ASC implementation and AIR wire format remain open to revision.
 
 ## Matrix product
 
@@ -20,7 +20,7 @@ python3 experiments/air_encoding.py
 
 The first two commands report **4** and **5** passing tests. The third prints two pairs of byte counts and exits successfully after rejecting four invalid records.
 
-Run all **67** Python unit tests, including the [array lifetime](#array-values-and-lifetimes), [container](#container-semantics) and [mapping](#layout-mapping) cases, from the repository root.
+Run all **84** Python unit tests, including the placement and admission cases, from the repository root.
 
 ```sh
 python3 -m unittest discover -s experiments -p "*.py" -v
@@ -156,6 +156,31 @@ python3 experiments/layout_mapping.py -v
 ```
 
 Expect six passing tests. For 81 2D shapes and 125 3D shapes, check every valid coordinate and every byte in the padded envelope. Include zero extents, unaligned interior addresses and offsets just beyond the envelope. Additional cases exercise a [cropped row](../docs/programming_guide/layout-mapping.md), nested 3D steps, overlap and the difference between logical first match and lowest address. Negative steps model one possible extension. The model covers one explicit Morton layout and makes no assumption about device texture formats.
+
+## Deployment checks
+
+[deployment_checks.py](deployment_checks.py) models [placement and residency](../docs/compiler/memory-placement.md) and [hardware masks](../docs/compiler/resource-admission.md#hardware-resource-enable-masks).
+
+```sh
+python3 experiments/deployment_checks.py -v
+```
+
+Expect seven passing tests. Compare protection footprints with byte-by-byte enumeration for 8,712 intervals and granules. A 3 KiB RX section and the following 1 KiB RW section conflict on a 4 KiB page. Moving the data to the next page resolves the conflict. A reachable helper outside the resident region produces a path to the failure. A missing target summary stays unknown.
+
+The mask example yields `0x18`. Check all 256 possible receiver masks for accidental expansion. The model assumes a single generation, known logical IDs, flat byte addresses and explicitly supplied edges. It does not discover linker edges or simulate a loader.
+
+## Dispatch admission
+
+[dispatch_admission.py](dispatch_admission.py) models one [scheduling domain](../docs/compiler/resource-admission.md#progress-and-concurrent-residency) and a small [Astra DBG query](../docs/programming_guide/dispatch-debugging.md). Run with Python 3.8 or later.
+
+```sh
+python3 experiments/dispatch_admission.py -v
+python3 experiments/dispatch_admission.py why dispatch 1024
+```
+
+Expect ten passing tests and an explanation of a rejected **synthetic** submission. A 1 KiB probe added to each of two 32 KiB groups raises their total to 66 KiB on a 64 KiB unit. The original pair fits by bytes. Its eligibility still depends on scheduling and progress evidence. The test suite compares 8,712 size, granule and capacity combinations against a whole-granule count. It also exercises stale queries, competing reservations, single-use commit, replacement, last use and generation changes.
+
+Both test programs return nonzero on a mismatch. The query command prints the simulated decision. A successful query can explain a rejected dispatch. This serial model takes scheduling guarantees as inputs. It does not establish real hardware progress, execute shaders or implement a full debugger.
 
 ## Unsigned range iteration
 

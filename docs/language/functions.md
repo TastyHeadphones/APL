@@ -36,7 +36,7 @@ Both bindings have type `fn(i32, f32) -> bool`. The last line produces `true`. N
 | Contract | Preconditions, effects and guarantees | Which calls are permitted and which assumptions a caller may use |
 | Implementation | Algorithm and schedules | How the function computes its result on a particular target |
 
-The two declarations share a call shape. Their parameter names, symbol identities and bodies can differ. The declaration signature includes the result. ASC selects an overload from its inputs, then checks the full type. A target can emit more than one physical entry for a single semantic function.
+The two declarations share a call shape. Their parameter names, symbol identities and bodies can differ. The declaration signature includes the result. ASC selects an overload from its inputs, then checks the full type. A target can emit more than one physical entry for a single semantic function. For an indirect call on a [resident execution path](../compiler/memory-placement.md#execution-path-residency), agreement on the function type still leaves the placement of possible targets to verify.
 
 ## Type grammar and compatibility
 

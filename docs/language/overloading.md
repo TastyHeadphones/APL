@@ -45,7 +45,7 @@ Each row describes an independent pair of declarations in the same scope. Assume
 | `read() -> i32` | `read() -> f32` | Duplicate even with an annotated caller |
 | `run() -> unit` | `run() -> never` | Duplicate even with different control flow |
 
-Reject duplicate definitions at declaration time. The first design excludes mixing generic and ordinary functions of the same name in a scope. Generic instantiation is a separate operation. Different target schedules for one algorithm share its semantic identity. [User-defined operator overloading](operators.md) remains excluded.
+Reject duplicate definitions at declaration time. The first design excludes mixing generic and ordinary functions of the same name in a scope. Generic instantiation is a separate operation. Different target schedules for one algorithm share its semantic identity. After [static branch selection](compile-time-evaluation.md#selection-rules), resolve overloads within that active context. A later [profile or variant choice](../compiler/profile-lowering.md#linking-and-packaging) cannot silently retarget a resolved call to another overload. [User-defined operator overloading](operators.md) remains excluded.
 
 ## Direct calls and literals
 

@@ -2,13 +2,13 @@
 
 [Design index](../../README.md#language-design-notes) · [Arithmetic contracts](arithmetic-contracts.md) · [Integer conversions and bitcast](conversions.md)
 
-**Design direction.** A type identifies a numerical format. A contract describes the operations on it. A target profile reports which operations can run natively. These are three separate decisions. For instance, a device might load `bf16`, multiply a pair of matrices with `f32` accumulation and lack scalar `bf16` division.
+**Design direction.** A type identifies a numerical format. A contract describes the operations on it. A [resolved target profile](../compiler/target-profiles.md) describes the required formats and permitted operations. Native support is a separate [implementation query](../compiler/profile-lowering.md#queries-and-implementation-choices). For instance, a device might load `bf16`, multiply a pair of matrices with `f32` accumulation and lack scalar `bf16` division.
 
 ## Binary formats
 
-The following table defines the format names used in the draft. The profile column is a **proposal** for availability. Core names belong in the front end even on targets that need software lowering. A target that cannot meet a required contract must diagnose it. Support for storage alone does not establish support for arithmetic.
+The following table defines the format names used in the draft. The availability column is a **proposal** for baseline format support. Core names belong in the front end even on targets that need software lowering. A target that cannot meet a required contract must diagnose it. Support for storage alone does not establish support for arithmetic.
 
-| AL name | Format | Bits | Exponent bits | Fraction bits | Precision | Bias | Profile |
+| AL name | Format | Bits | Exponent bits | Fraction bits | Precision | Bias | Availability |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | `f16` | binary16 | 16 | 5 | 10 | 11 | 15 | Core |
 | `bf16` | bfloat16 | 16 | 8 | 7 | 8 | 127 | Core |

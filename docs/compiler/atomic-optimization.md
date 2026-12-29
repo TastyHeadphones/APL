@@ -99,6 +99,8 @@ Return operation IDs, revision, effective fields and their origins, consumed fac
 }
 ```
 
+[Astra DBG](astra-dbg.md#bounds-evidence-and-intervention) should report the selected version and evidence for the actual submission. A probe can introduce a new observer, change the effective footprint or prevent simultaneous residency. Revalidate the affected proof and [admission](resource-admission.md) before activating that variant.
+
 ## Regression cases for ASC
 
 | Change one fact | Expected response |

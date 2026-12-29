@@ -2,7 +2,7 @@
 
 [Atomic operations](../language/atomic-operations.md) · [Memory ordering](../language/memory-ordering.md) · [Access modes](../language/access-modes.md) · [Progress](../language/synchronization.md#forward-progress) · [Optimization and evidence](atomic-optimization.md)
 
-**Compiler proposal.** Preserve the source guarantee through ASIL and AIR. Then choose an implementation using both the target profile and the actual allocation. The records and instructions here illustrate proposed interfaces. Target-specific GPU and NPU lowering rules remain open.
+**Compiler proposal.** Preserve the source guarantee through ASIL and AIR. Then choose an implementation using both the [resolved target profile](target-profiles.md#which-facts-are-known-when) and the actual allocation. The records and instructions here illustrate proposed interfaces. Target-specific GPU and NPU lowering rules remain open.
 
 ## Capability questions
 
@@ -85,7 +85,7 @@ target:
 
 This partial illustrative record flags the need for [revision-specific checks](../language/volatile-and-mmio.md#hardware-regression-examples). Include cache policy, address placement, privilege and interrupt exclusions when selecting a sequence. A native test-and-set may also report success rather than the old flag. Map the flag representation and polarity to the [AL result](../language/atomic-operations.md#operation-results).
 
-Candidate `target.has_erratum("05000477")` and `target.requires_atomic_workaround()` expose profile information. Preserve leading zeroes in identifiers. ASC applies mandatory remedies even when the program never queries them. Unknown revision or unavailable privileges require a conservative legal path, runtime selection or rejection.
+Candidate `target.has_erratum("05000477")` and `target.requires_atomic_workaround()` expose profile information. Preserve leading zeroes in identifiers. ASC applies mandatory remedies even when the program never queries them. Unknown revision or unavailable privileges require a conservative legal path, runtime selection or rejection. Record the selected workaround in the [build manifest](deployment.md#build-manifest). If it adds a helper, repeat affected [path and placement checks](memory-placement.md#execution-path-residency).
 
 ## ASIL and the Atomic Contract Table
 

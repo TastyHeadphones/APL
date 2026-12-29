@@ -6,7 +6,7 @@
 
 ## An intrinsic library type
 
-`DynamicArray<T, A>` is a resource owner in the intrinsic standard library. The allocator parameter A participates in its type identity. `DynamicArray<T>` abbreviates `DynamicArray<T, DefaultAllocator>`. Resolve the default under an explicit profile. Require a usable allocator or diagnose the construction when the environment has no such default. A freestanding target need not supply a general heap.
+`DynamicArray<T, A>` is a resource owner in the intrinsic standard library. The allocator parameter A participates in its type identity. `DynamicArray<T>` abbreviates `DynamicArray<T, DefaultAllocator>`. Resolve the default under an explicit [target profile](../compiler/target-profiles.md). Include the selected allocator type in affected interfaces. A [resource budget](../language/resource-contracts.md#resource-amounts-and-progress) can also constrain which allocations are legal at a particular entry. Require a usable allocator or diagnose the construction when the environment has no such default. A freestanding target need not supply a general heap.
 
 ```text
 var a = DynamicArray<i32>()

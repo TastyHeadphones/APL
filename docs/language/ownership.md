@@ -12,6 +12,8 @@
 | Borrower | `ptr<T>`, [`Slice<T>`, `MutSlice<T>`](slices.md) | Use only the authorized range, permissions and lifetime |
 | Raw access | `rawptr<T>` | Meet the external access contract at each unsafe use |
 
+A [resource reservation](../compiler/resource-admission.md#query-reserve-and-commit) illustrates a move-only owner. Before commit it owns an unused claim. A successful commit transfers responsibility to the operation through verified release.
+
 Ordinary copyable values can be duplicated. An exclusive resource owner cannot. `move(x)` transfers responsibility and ends use of the old binding until valid reinitialization. `clone()` requests the type's explicit duplication behavior. A cloned buffer has independent storage when its element type permits cloning.
 
 ```text

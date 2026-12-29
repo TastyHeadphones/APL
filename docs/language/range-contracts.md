@@ -99,6 +99,8 @@ Normalize equivalent spellings into one obligation in ASIL. Retain the subject, 
 
 Diagnose statically established violations at compile time. Keep necessary runtime guards for unresolved inputs. A check may be eliminated when a valid proof covers every relevant path and alias. A storage identity and associated contract data are one possible implementation. No particular pointer layout is required. [ASC Runtime Diagnostics](../compiler/diagnostics.md#asc-runtime-diagnostics) can add context even when the required safety policy is unchanged.
 
+An [Astra DBG intervention](../compiler/astra-dbg.md#bounds-evidence-and-intervention) can affect a range proof used to eliminate a check. Validate the proposed write against the invariant and affected assumptions before allowing an ordinary resume. Evidence of check elimination says nothing by itself about where the variable lives.
+
 ## Combining clauses
 
 **Proposal for review.** Require simultaneous predicates to hold together. Deduplicate equivalent clauses in the semantic representation and keep all source locations. Diagnose a provably empty intersection, such as `0u8..<4u8` combined with `4u8..=8u8`. A later clause cannot override an earlier invariant. This proposal concerns distinct obligations. Duplicate assignments to a single setting still follow the [attribute rules](attributes.md#inheritance-and-precedence).

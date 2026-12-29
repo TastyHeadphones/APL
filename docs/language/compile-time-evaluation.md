@@ -78,7 +78,7 @@ For a file-level type example, `@if_enabled(target.supports_uint(24)) { type Pix
 
 ### Contracts and configuration
 
-Use `@requires` to state a precondition on a callable or a candidate schedule. A failed precondition affects the use or eligibility of that candidate. It cannot suppress name resolution in arbitrary code. Use `@if_enabled` around declarations that mention an unavailable type or operation. For a capability that depends on a live allocation, use an ordinary runtime guard. See [integer queries](integer-types.md#target-queries) and [atomic lowering](../compiler/atomic-lowering.md#capability-questions).
+Use `@requires` to state a precondition on a callable or a candidate schedule. A failed precondition affects the use or eligibility of that candidate. It cannot suppress name resolution in arbitrary code. Use `@if_enabled` around declarations that mention an unavailable type or operation. For a capability that depends on a live allocation, use an ordinary runtime guard. A [profile](../compiler/target-profiles.md#which-facts-are-known-when) can fix different answers for separately analyzed variants. Checking current free memory cannot replace a [reservation](../compiler/resource-admission.md#query-reserve-and-commit) when correctness depends on its continued availability. See [integer queries](integer-types.md#target-queries) and [atomic lowering](../compiler/atomic-lowering.md#capability-questions).
 
 ### Front-end test cases
 

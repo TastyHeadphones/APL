@@ -49,7 +49,8 @@ The modules and call spellings below are design proposals. This repository curre
 | `std.geometry` | Spatial transforms and intersection tests | Coordinate conventions and boundary inclusion |
 | `std.parallel` | Parallel algorithms, task partitioning and synchronization | [SPMD domains](../language/spmd.md#dispatch-over-a-domain) |
 | `std.memory` | Owned storage, views, layouts and transfers | [Allocators](allocators.md), [layouts](../language/storage-layouts.md) and [memory domains](../language/memory-domains.md) |
-| `std.hardware` | Target features, limits and native support | [Dispatch capabilities](../compiler/dispatch-order.md#capability-queries) |
+| `std.hardware` | Profile features, implementation strategies and native support | [Static queries](../compiler/profile-lowering.md#queries-and-implementation-choices) and [dispatch capabilities](../compiler/dispatch-order.md#capability-queries) |
+| `std.device` | Proposed runtime queries, reservations, submission and release | [Move-only reservations](../compiler/resource-admission.md#query-reserve-and-commit) and [asynchronous leases](../language/escape.md#verified-summaries) |
 
 These groupings allow existing built-ins to keep their AL spellings. The module and import design will determine how library names become visible.
 
