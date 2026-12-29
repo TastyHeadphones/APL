@@ -130,6 +130,15 @@ class LayoutCases(unittest.TestCase):
         empty = Crop(parent, (0, 3, 2), (3, 0, 0), (1, 1, 1))
         self.check_round_trip(empty, 4 * 8**3)
 
+        # Both invalid endpoints still map to real texels in the backing volume.
+        inner = Crop(volume, (3, 3, 2), (1, 0, 1), (1, 1, 1))
+        with self.assertRaises(IndexError):
+            Crop(inner, (2, 1, 1), (2, 0, 0), (1, 1, 1))
+        with self.assertRaises(IndexError):
+            Crop(inner, (2, 1, 1), (0, 0, 0), (-1, 1, 1))
+        with self.assertRaises(ValueError):
+            Crop(inner, (2, 1, 1), (0, 0, 0), (0, 1, 1))
+
     def test_distinct_origins_and_footprints(self):
         self.assertFalse(disjoint([4 * (x + y) for x, y in linear((2, 2))], 4))
         self.assertFalse(disjoint([0, 2], 4))
