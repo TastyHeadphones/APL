@@ -1,3 +1,9 @@
+<p align="center">
+  <img src="docs/assets/astra-mark.png" width="176" height="176" alt="A violet dragon forms the letter A around a golden four-pointed star" title="Astra 星龍神の印"><br>
+  <strong>The Astra Mark · 星龙之印</strong><br>
+  <span lang="ja">Astra <ruby>星龍神<rp>（</rp><rt>せいりゅうじん</rt><rp>）</rp></ruby>の<ruby>印<rp>（</rp><rt>しるし</rt><rp>）</rp></ruby></span>
+</p>
+
 # Astra Programming Language (APL)
 
 **Describe an algorithm once. Choose how much of its implementation to write.**
